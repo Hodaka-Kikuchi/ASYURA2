@@ -2,7 +2,7 @@
 # ASYURA
 # UB matrixによるoffsetの自動入力
 # 右上にバージョン情報を表示
-__version__ = '4.1.0'
+__version__ = '4.1.1'
 
 # cd C:\Users\h34\Documents\Python\ASYURA
 """
@@ -501,7 +501,7 @@ def run_app():
         manual_url = "https://sites.google.com/view/hodaca/%E3%83%9B%E3%83%BC%E3%83%A0"
 
         # 確認ダイアログを表示
-        result = messagebox.askyesno("Confirmation", "Do you want to access the HODACA websiteℏ")
+        result = messagebox.askyesno("Confirmation", "Do you want to access the HODACA website?")
 
         # ユーザーがYesを選択した場合、URLをブラウザで開く
         if result:

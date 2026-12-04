@@ -4,6 +4,22 @@ from asyura_core.geometry.conversion import angles_to_display_xy_batch
 
 from .ub_display import show_ubmatrix
 
+
+def _optional_col(head2, name):
+    """Column index of an optional motor (e.g. the rx/ry tilts), or None.
+
+    Older dat files, or instruments without tilt motors, have no rx/ry
+    columns; those are then treated as fixed at the reference tilt.
+    """
+    return head2.index(name) if name in head2 else None
+
+
+def _tilt_values(rdb, col, fallback):
+    """Values of an optional tilt column, or ``fallback`` for every point."""
+    if col is None:
+        return np.full(rdb.shape[0], float(fallback))
+    return rdb[:, col - 1]
+
 def loadfile(env):
     bg_type = env.get('bg_type')
     bgt_txt1 = env.get('bgt_txt1')
@@ -391,8 +407,8 @@ def loadfile(env):
                 No_Pt=head2.index('Pt.')
                 No_c2=head2.index('c2')
                 No_a2=head2.index('a2')
-                No_ry=head2.index('ry')
-                No_rx=head2.index('rx')
+                No_ry=_optional_col(head2, 'ry')
+                No_rx=_optional_col(head2, 'rx')
                 No_timeact=head2.index('time-act')
                 #mcuがない場合は読み込まない。もちろんデータも表示されないけどね
                 if head.find('mcu')!=-1:
@@ -423,8 +439,8 @@ def loadfile(env):
                 pt = rdb[:,No_Pt-1]
                 c2 = rdb[:,No_c2-1]
                 a2 = rdb[:,No_a2-1]
-                ry = rdb[:,No_ry-1]   # SPICE ry -> Mantid/PDF mu
-                rx = rdb[:,No_rx-1]   # SPICE rx -> Mantid/PDF nu
+                ry = _tilt_values(rdb, No_ry, data_ref_ry)   # SPICE ry -> Mantid/PDF mu
+                rx = _tilt_values(rdb, No_rx, data_ref_rx)   # SPICE rx -> Mantid/PDF nu
                 #mcuがない場合は読み込まない。強制的にmcuが0となり、IntensityはNan値となる。
                 if head.find('mcu')!=-1:
                     mcu = rdb[:,No_mcu-1]
@@ -559,8 +575,8 @@ def loadfile(env):
                         sbNo_Pt=sbhead2.index('Pt.')
                         sbNo_c2=sbhead2.index('c2')
                         sbNo_a2=sbhead2.index('a2')
-                        sbNo_ry=sbhead2.index('ry')
-                        sbNo_rx=sbhead2.index('rx')
+                        sbNo_ry=_optional_col(sbhead2, 'ry')
+                        sbNo_rx=_optional_col(sbhead2, 'rx')
                         sbNo_timeact=sbhead2.index('time-act')
                         #mcuがない場合は読み込まない。もちろんデータも表示されないけどね
                         if sbhead.find('mcu')!=-1:
@@ -593,8 +609,8 @@ def loadfile(env):
                         sbei = sbrdb[:,sbNo_ei-1].reshape(-1, 1)
                         sbc2 = sbrdb[:,sbNo_c2-1].reshape(-1, 1)
                         sba2 = sbrdb[:,sbNo_a2-1].reshape(-1, 1)
-                        sbry = sbrdb[:,sbNo_ry-1].reshape(-1, 1)   # SPICE ry -> Mantid/PDF mu
-                        sbrx = sbrdb[:,sbNo_rx-1].reshape(-1, 1)   # SPICE rx -> Mantid/PDF nu
+                        sbry = _tilt_values(sbrdb, sbNo_ry, data_ref_ry).reshape(-1, 1)   # SPICE ry -> Mantid/PDF mu
+                        sbrx = _tilt_values(sbrdb, sbNo_rx, data_ref_rx).reshape(-1, 1)   # SPICE rx -> Mantid/PDF nu
                         #mcuがない場合は読み込まない。強制的にmcuが0となり、IntensityはNan値となる。
                         if sbhead.find('mcu')!=-1:
                             sbmcu = sbrdb[:,sbNo_mcu-1].reshape(-1, 1)
@@ -634,8 +650,8 @@ def loadfile(env):
                         No_Pt=head2.index('Pt.')
                         No_c2=head2.index('c2')
                         No_a2=head2.index('a2')
-                        No_ry=head2.index('ry')
-                        No_rx=head2.index('rx')
+                        No_ry=_optional_col(head2, 'ry')
+                        No_rx=_optional_col(head2, 'rx')
                         No_timeact=head2.index('time-act')
                         #mcuがない場合は読み込まない。もちろんデータも表示されないけどね
                         if head.find('mcu')!=-1:
@@ -667,8 +683,8 @@ def loadfile(env):
                         pt = rdb[:,No_Pt-1]
                         c2 = rdb[:,No_c2-1]
                         a2 = rdb[:,No_a2-1]
-                        ry = rdb[:,No_ry-1]   # SPICE ry -> Mantid/PDF mu
-                        rx = rdb[:,No_rx-1]   # SPICE rx -> Mantid/PDF nu
+                        ry = _tilt_values(rdb, No_ry, data_ref_ry)   # SPICE ry -> Mantid/PDF mu
+                        rx = _tilt_values(rdb, No_rx, data_ref_rx)   # SPICE rx -> Mantid/PDF nu
                         print(rx,ry)
                         #mcuがない場合は読み込まない。強制的にmcuが0となり、IntensityはNan値となる。
                         if head.find('mcu')!=-1:
@@ -837,8 +853,8 @@ def loadfile(env):
                         sbNo_Pt=sbhead2.index('Pt.')
                         sbNo_c2=sbhead2.index('c2')
                         sbNo_a2=sbhead2.index('a2')
-                        sbNo_ry=sbhead2.index('ry')
-                        sbNo_rx=sbhead2.index('rx')
+                        sbNo_ry=_optional_col(sbhead2, 'ry')
+                        sbNo_rx=_optional_col(sbhead2, 'rx')
                         sbNo_timeact=sbhead2.index('time-act')
                         #mcuがない場合は読み込まない。もちろんデータも表示されないけどね
                         if sbhead.find('mcu')!=-1:
@@ -871,8 +887,8 @@ def loadfile(env):
                         sbei = sbrdb[:,sbNo_ei-1].reshape(-1, 1)
                         sbc2 = sbrdb[:,sbNo_c2-1].reshape(-1, 1)
                         sba2 = sbrdb[:,sbNo_a2-1].reshape(-1, 1)
-                        sbry = sbrdb[:,sbNo_ry-1].reshape(-1, 1)   # SPICE ry -> Mantid/PDF mu
-                        sbrx = sbrdb[:,sbNo_rx-1].reshape(-1, 1)   # SPICE rx -> Mantid/PDF nu
+                        sbry = _tilt_values(sbrdb, sbNo_ry, data_ref_ry).reshape(-1, 1)   # SPICE ry -> Mantid/PDF mu
+                        sbrx = _tilt_values(sbrdb, sbNo_rx, data_ref_rx).reshape(-1, 1)   # SPICE rx -> Mantid/PDF nu
                         #mcuがない場合は読み込まない。強制的にmcuが0となり、IntensityはNan値となる。
                         if sbhead.find('mcu')!=-1:
                             sbmcu = sbrdb[:,sbNo_mcu-1].reshape(-1, 1)
@@ -910,8 +926,8 @@ def loadfile(env):
                         No_Pt=head2.index('Pt.')
                         No_c2=head2.index('c2')
                         No_a2=head2.index('a2')
-                        No_ry=head2.index('ry')
-                        No_rx=head2.index('rx')
+                        No_ry=_optional_col(head2, 'ry')
+                        No_rx=_optional_col(head2, 'rx')
                         No_timeact=head2.index('time-act')
                         #mcuがない場合は読み込まない。もちろんデータも表示されないけどね
                         if head.find('mcu')!=-1:
@@ -943,8 +959,8 @@ def loadfile(env):
                         pt = rdb[:,No_Pt-1]
                         c2 = rdb[:,No_c2-1]
                         a2 = rdb[:,No_a2-1]
-                        ry = rdb[:,No_ry-1]   # SPICE ry -> Mantid/PDF mu
-                        rx = rdb[:,No_rx-1]   # SPICE rx -> Mantid/PDF nu
+                        ry = _tilt_values(rdb, No_ry, data_ref_ry)   # SPICE ry -> Mantid/PDF mu
+                        rx = _tilt_values(rdb, No_rx, data_ref_rx)   # SPICE rx -> Mantid/PDF nu
                         #mcuがない場合は読み込まない。強制的にmcuが0となり、IntensityはNan値となる。
                         if head.find('mcu')!=-1:
                             mcu = rdb[:,No_mcu-1]
@@ -1115,8 +1131,8 @@ def loadfile(env):
                     No_Pt=head2.index('Pt.')
                     No_c2=head2.index('c2')
                     No_a2=head2.index('a2')
-                    No_ry=head2.index('ry')
-                    No_rx=head2.index('rx')
+                    No_ry=_optional_col(head2, 'ry')
+                    No_rx=_optional_col(head2, 'rx')
                     No_timeact=head2.index('time-act')
                     #mcuがない場合は読み込まない。もちろんデータも表示されないけどね
                     if head.find('mcu')!=-1:
@@ -1148,8 +1164,8 @@ def loadfile(env):
                     pt = rdb[:,No_Pt-1]
                     c2 = rdb[:,No_c2-1]
                     a2 = rdb[:,No_a2-1]
-                    ry = rdb[:,No_ry-1]   # SPICE ry -> Mantid/PDF mu
-                    rx = rdb[:,No_rx-1]   # SPICE rx -> Mantid/PDF nu
+                    ry = _tilt_values(rdb, No_ry, data_ref_ry)   # SPICE ry -> Mantid/PDF mu
+                    rx = _tilt_values(rdb, No_rx, data_ref_rx)   # SPICE rx -> Mantid/PDF nu
                     #mcuがない場合は読み込まない。強制的にmcuが0となり、IntensityはNan値となる。
                     if head.find('mcu')!=-1:
                         mcu = rdb[:,No_mcu-1]
@@ -1250,8 +1266,8 @@ def loadfile(env):
                     sb_No_Pt=head2.index('Pt.')
                     sb_No_c2=head2.index('c2')
                     sb_No_a2=head2.index('a2')
-                    sb_No_ry=head2.index('ry')
-                    sb_No_rx=head2.index('rx')
+                    sb_No_ry=_optional_col(head2, 'ry')
+                    sb_No_rx=_optional_col(head2, 'rx')
                     sb_No_timeact=head2.index('time-act')
                     #mcuがない場合は読み込まない。もちろんデータも表示されないけどね
                     if head.find('mcu')!=-1:
@@ -1284,8 +1300,8 @@ def loadfile(env):
                     sb_c2 = sb_rdb[:,sb_No_c2-1]
                     sb_a2 = sb_rdb[:,sb_No_a2-1]
                     if is_single_crystal:
-                        sb_ry = sb_rdb[:,sb_No_ry-1]   # SPICE ry -> Mantid/PDF mu
-                        sb_rx = sb_rdb[:,sb_No_rx-1]   # SPICE rx -> Mantid/PDF nu
+                        sb_ry = _tilt_values(sb_rdb, sb_No_ry, data_ref_ry)   # SPICE ry -> Mantid/PDF mu
+                        sb_rx = _tilt_values(sb_rdb, sb_No_rx, data_ref_rx)   # SPICE rx -> Mantid/PDF nu
                     else:
                         sb_ry = np.zeros(len(sb_pt), dtype=float)
                         sb_rx = np.zeros(len(sb_pt), dtype=float)

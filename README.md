@@ -1,54 +1,87 @@
-# ASYURA GUI hierarchy refactor
+# ASYURA
 
-The GUI is now organized by the structure visible in the application.
+**ASYURA** (Advanced SYstem for User data Reduction and Analysis) is the data
+reduction, visualization and analysis software for **HODACA**, the
+multiplexing cold-neutron spectrometer at the JRR-3 research reactor (C1-1).
 
-```text
-asyura_gui/
-├─ app.py
-├─ base/
-│  ├─ dataset_information.py
-│  ├─ sample_information.py
-│  └─ analysishub/
-│     ├─ single_crystal.py
-│     ├─ powder.py
-│     ├─ scansim.py
-│     ├─ anglecalc.py
-│     └─ toolbox.py
-├─ callbacks/
-└─ ...
+HODACA records 24 analyzer-detector channels at a fixed final energy of
+3.635 meV. ASYURA converts these data to reciprocal-space and energy
+coordinates, applies the vanadium calibration, and provides maps, cuts,
+background subtraction and experiment-planning tools through a graphical
+interface.
+
+Current version: **4.1.1**
+
+## Features
+
+- Reads SPICE `.dat` scan files and SPICE UB `.ini` files; single-crystal and
+  powder data are recognized automatically.
+- Vanadium calibration of channel efficiencies and final-energy offsets.
+- Conversion to (h, k, l, ℏω) with the SPICE UB matrix, including sample tilts.
+- Grid binning in (U, V, ℏω) or (|Q|, ℏω) with correct propagation of counting
+  statistics; 3D slices, 2D maps, 1D cuts and cuts along arbitrary directions.
+- Scatter-plot display of the unbinned data with range and isolation filters.
+- Window smoothing, background subtraction ("pixel" and "detector" modes) and
+  detailed-balance correction (χ'').
+- Scan simulation, counting-time estimation, angle calculator and conversion
+  tools.
+- Export of all maps and cuts as CSV files.
+
+## Documentation
+
+- [User manual](docs/manual.md)
+- [Developer notes](docs/developer_notes.md) – code organization
+
+## Running ASYURA
+
+Standalone applications for Windows and macOS are distributed by the HODACA
+team. To run from source (Python 3):
+
+```bash
+pip install numpy scipy matplotlib sympy Pillow pyperclip
+python ASYURA2.py
 ```
 
-## Design
+### Building a standalone application
 
-- `app.py` creates the root window, builds the three top-level sections, initializes callbacks, menus, and the Tk main loop.
-- `base/dataset_information.py` owns **Dataset Information**.
-- `base/sample_information.py` owns **Sample Information**.
-- `base/analysishub/` owns **AnalysisHub**.
-- Each AnalysisHub tab is in a file with the same name as the visible tab.
-- The TAS-mode raw-data viewer is part of `single_crystal.py`, rather than being split into an unrelated tiny layout module.
-- The Toolbox Calculation panel is part of `toolbox.py`.
-- Toolbox Calculation keeps the requested order **E (ℏω), h, k, l**.
-
-The existing `asyura_core/` and `asyura_gui/callbacks/` separation is preserved.
-
-
-## SPICE reference data model
-
-The nine values belonging to a SPICE `peak1` record are now represented by
-`asyura_core.spice_models.SpiceReferencePeak`.
-
-The application-wide `state` is still a dictionary.  The difference is that
-related SPICE reference values are now stored as one typed object:
-
-```python
-state["spice_reference"].hkl
-state["spice_reference"].c2
-state["spice_reference"].a2
-state["spice_reference"].ry
-state["spice_reference"].rx
-state["spice_reference"].ei
-state["spice_reference"].ef
+```bash
+# Windows
+python -m PyInstaller --clean --noconsole --onedir --noupx --icon "ASYURA_logo.ico" --add-data "ASYURA_logo.ico;." "ASYURA2.py"
 ```
 
-This avoids treating Peak1 as nine unrelated shared variables while preserving
-the existing dictionary-based application state.
+On macOS, use `--windowed` instead of `--noconsole` and
+`--add-data "ASYURA_logo.ico:."` (colon instead of semicolon).
+
+## Example data
+
+The `example/` directory contains a CsFeCl₃ data set (scan files, vanadium
+calibration and UB file) with instructions in its README for reproducing a
+constant-energy map.
+
+## Tests
+
+```bash
+python -m pytest tests
+```
+
+## Version history
+
+| Version | Main changes |
+|---|---|
+| 4.1.1 | **merge** keeps all columns: the data rows of all files are concatenated unchanged under the header of the first file (previously only a fixed subset of columns was written, dropping `rx`/`ry`). Files without `rx`/`ry` columns can be loaded (the tilts of the reference reflection are used). Example data and documentation added. |
+| 4.1.0 | Bins, cuts and smoothing windows use the ratio of sums (summed counts and summed efficiency-corrected monitors), giving correct statistical uncertainties; powder binning uses the same method. Much faster window smoothing, data loading and scan simulation. Fixes for buttons and save menus used before data were available, for the standalone application, and for the χ'' sign at negative energy transfer. |
+| 4.0 | Conversion to (h, k, l) with the SPICE UB matrix and the reference reflection, including sample tilts. |
+| 3.x | Conversion without the UB matrix. Maps made with 3.x are mirrored with respect to the crystal axes. |
+
+## Citation
+
+If you use ASYURA, please cite:
+
+- H. Kikuchi *et al.*, "ASYURA: Data Analysis Software for the Multiplexing
+  Spectrometer HODACA", J. Phys. Soc. Jpn. (submitted).
+- H. Kikuchi *et al.*, J. Phys. Soc. Jpn. **93**, 091004 (2024) (HODACA).
+
+## Contact
+
+Use **Support → contact developer** in the application, or open an issue on
+GitHub.

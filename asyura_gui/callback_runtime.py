@@ -2,7 +2,7 @@
 # ASYURA
 # UB matrixによるoffsetの自動入力
 # 右上にバージョン情報を表示
-__version__ = '4.1.0'
+__version__ = '4.1.1'
 
 # cd C:\Users\h34\Documents\Python\ASYURA
 """
