@@ -54,9 +54,10 @@ On macOS, use `--windowed` instead of `--noconsole` and
 
 ## Example data
 
-The `example/` directory contains a CsFeCl₃ data set (scan files, vanadium
-calibration and UB file) with instructions in its README for reproducing a
-constant-energy map.
+The [`example/`](example/README.md) directory contains a CsFeCl₃ data set
+(merged scan file, vanadium calibration, SPICE UB file and ASYURA sample
+parameters) with step-by-step instructions and the binning settings for
+reproducing the constant-energy maps.
 
 ## Tests
 
