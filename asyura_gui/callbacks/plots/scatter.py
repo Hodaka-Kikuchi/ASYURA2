@@ -186,12 +186,14 @@ def disp3D(env):
     # option, log scale
     fig = plt.figure()
     ax = fig.add_subplot(111, projection='3d')
+    # Keep the colour bar clear of the hw tick labels and axis label on the right of the 3D box.
+    _CBAR_3D = dict(pad=0.15, shrink=0.7, aspect=18)
     if color_mode_var.get() == "linear":
         # 通常のカラーマップ付き
         sc = ax.scatter(x/state['NU1'], y/state['NV1'], z, c=c, cmap='jet', s=pt_s, vmin=clim_min, vmax=clim_max)
         #fig.colorbar(sc, ax=ax, label='Intensity (a. u.)')
         # カラーバー追加
-        cbar = fig.colorbar(sc, ax=ax, label='Intensity (a. u.)')
+        cbar = fig.colorbar(sc, ax=ax, label='Intensity (a. u.)', **_CBAR_3D)
         # カラーバーの目盛りを3つ（最小・中間・最大）に設定
         cbar.locator = mticker.LinearLocator(numticks=3)
         cbar.update_ticks()
@@ -200,7 +202,7 @@ def disp3D(env):
         sc = ax.scatter(x/state['NU1'], y/state['NV1'], z, c=c, cmap='jet', s=pt_s, norm=norm)
         #fig.colorbar(sc, ax=ax, label='Intensity (a. u.)')
         # Logスケール用のカラーバー作成
-        cbar = fig.colorbar(sc, ax=ax, label='Intensity (a. u.)')
+        cbar = fig.colorbar(sc, ax=ax, label='Intensity (a. u.)', **_CBAR_3D)
         # 目盛りを最小値・最大値（など）に限定
         cbar.locator = mticker.LogLocator(numticks=3)  # 例えば3目盛り（min, mid, max）
         cbar.update_ticks()
