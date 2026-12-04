@@ -373,10 +373,10 @@ def advanced_2D_constQ(env):
     plt.subplots_adjust(left=0.30, right=0.75, bottom=0.2)  # マージンを調整してグラフを中央に配置
     # shared variables are stored in state
     if Unum>=Vnum:
-        ax.text(0.1,1.1,f'{str(state['Vlabel'])} ± %.3f (r.l.u.)' %(pm), transform=ax.transAxes)
+        ax.text(0.1,1.1,f'{str(state["Vlabel"])} ± %.3f (r.l.u.)' %(pm), transform=ax.transAxes)
         state['table_2D_qrange']=[[-pm*v1,pm*v1],[-pm*v2,pm*v2],[-pm*v3,pm*v3]]
     elif Unum<=Vnum:
-        ax.text(0.1,1.1,f'{str(state['Ulabel'])} ± %.3f (r.l.u.)' %(pm), transform=ax.transAxes)
+        ax.text(0.1,1.1,f'{str(state["Ulabel"])} ± %.3f (r.l.u.)' %(pm), transform=ax.transAxes)
         state['table_2D_qrange']=[[-pm*u1,pm*u1],[-pm*u2,pm*u2],[-pm*u3,pm*u3]]
     #ax.set_xlabel(str(xlabel))
     # X軸の目盛りとラベルを設定

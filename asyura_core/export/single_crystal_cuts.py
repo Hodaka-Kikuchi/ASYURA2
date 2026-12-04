@@ -15,8 +15,8 @@ def save_1Dhw_I(state):
         return
     
     # ヘッダーの作成
-    header = ['hw (meV)', f'{state['Ulabel']} (r.l.u.)', f'{state['Ulabel']} (r.l.u.)', f'{state['Ulabel']} (r.l.u.)', 
-              f'{state['Vlabel']} (r.l.u.)', f'{state['Vlabel']} (r.l.u.)', f'{state['Vlabel']} (r.l.u.)', 
+    header = ['hw (meV)', f'{state["Ulabel"]} (r.l.u.)', f'{state["Ulabel"]} (r.l.u.)', f'{state["Ulabel"]} (r.l.u.)', 
+              f'{state["Vlabel"]} (r.l.u.)', f'{state["Vlabel"]} (r.l.u.)', f'{state["Vlabel"]} (r.l.u.)', 
               'Intensity (a.u.)', 'Error (a.u.)']
     
     # リストを1行ごとにまとめる
@@ -26,7 +26,7 @@ def save_1Dhw_I(state):
                state['I_hw1d2'], 
                state['Ierr_hw1d2'])
 
-    with open(filename, 'w', newline='') as csvfile:
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
         
         # ヘッダーを書き込む
@@ -45,8 +45,8 @@ def save_1DI_U(state):
     if not filename:  # dialog cancelled
         return
     # ヘッダーの作成
-    header = ['hw (meV)', f'{state['Ulabel']} (r.l.u.)', f'{state['Ulabel']} (r.l.u.)', f'{state['Ulabel']} (r.l.u.)', 
-              f'{state['Vlabel']} (r.l.u.)', f'{state['Vlabel']} (r.l.u.)', f'{state['Vlabel']} (r.l.u.)', 
+    header = ['hw (meV)', f'{state["Ulabel"]} (r.l.u.)', f'{state["Ulabel"]} (r.l.u.)', f'{state["Ulabel"]} (r.l.u.)', 
+              f'{state["Vlabel"]} (r.l.u.)', f'{state["Vlabel"]} (r.l.u.)', f'{state["Vlabel"]} (r.l.u.)', 
               'Intensity (a.u.)', 'Error (a.u.)']
     
     # リストを1行ごとにまとめる
@@ -56,7 +56,7 @@ def save_1DI_U(state):
                state['I_1DU'], 
                state['Ierr_1DU'])
 
-    with open(filename, 'w', newline='') as csvfile:
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
         
         # ヘッダーを書き込む
@@ -75,8 +75,8 @@ def save_1DI_V(state):
     if not filename:  # dialog cancelled
         return
     # ヘッダーの作成
-    header = ['hw (meV)', f'{state['Ulabel']} (r.l.u.)', f'{state['Ulabel']} (r.l.u.)', f'{state['Ulabel']} (r.l.u.)', 
-              f'{state['Vlabel']} (r.l.u.)', f'{state['Vlabel']} (r.l.u.)', f'{state['Vlabel']} (r.l.u.)', 
+    header = ['hw (meV)', f'{state["Ulabel"]} (r.l.u.)', f'{state["Ulabel"]} (r.l.u.)', f'{state["Ulabel"]} (r.l.u.)', 
+              f'{state["Vlabel"]} (r.l.u.)', f'{state["Vlabel"]} (r.l.u.)', f'{state["Vlabel"]} (r.l.u.)', 
               'Intensity (a.u.)', 'Error (a.u.)']
     
     # リストを1行ごとにまとめる
@@ -86,7 +86,7 @@ def save_1DI_V(state):
                state['I_1DV'], 
                state['Ierr_1DV'])
 
-    with open(filename, 'w', newline='') as csvfile:
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
         
         # ヘッダーを書き込む

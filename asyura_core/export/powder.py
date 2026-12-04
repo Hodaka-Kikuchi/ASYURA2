@@ -20,7 +20,7 @@ def save_1D_hwI_pow(state):
     # リストを1行ごとにまとめる
     rows = zip_longest(state['elist'],state['qlist'],state['Ipow_1dei'],state['Ipowerr_1dei'])
 
-    with open(filename, 'w', newline='') as csvfile:
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
         
         # ヘッダーを書き込む
@@ -45,7 +45,7 @@ def save_1D_qI_pow(state):
     # リストを1行ごとにまとめる
     rows = zip_longest(state['elist2'],state['qlist2'],state['Ipow_1dqi'],state['Ipowerr_1dqi'])
 
-    with open(filename, 'w', newline='') as csvfile:
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
         
         # ヘッダーを書き込む

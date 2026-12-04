@@ -19,7 +19,7 @@ def save_hw_HKL(state):
     header2 = ['hkl (r.l.u.)']
     header3 = ['Intensity (a.u.) (x-axis:HKL (r.l.u.), y-axis:hw (meV) )']
     header4 = ['Error (a.u.) (x-axis:HKL (r.l.u.), y-axis:hw (meV) )']
-    with open(filename, 'w', newline='') as csvfile:
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
         writer.writerow(header0)
         writer.writerow(state['energylist'])
@@ -47,7 +47,7 @@ def save_hkl_HKL(state):
     header2 = ['hkl (r.l.u.)']
     header3 = ['Intensity (a.u.) (x-axis:HKL (r.l.u.), y-axis:hkl (r.l.u.) )']
     header4 = ['Error (a.u.) (x-axis:HKL (r.l.u.), y-axis:hkl (r.l.u.) )']
-    with open(filename, 'w', newline='') as csvfile:
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
         writer.writerow(header0)
         writer.writerow(state['E_I_ce'])
@@ -70,8 +70,8 @@ def save_I_HKL(state):
     if not filename:  # dialog cancelled
         return
     # ヘッダーの作成
-    header = ['hw (meV)', f'{state['Ulabel']} (r.l.u.)', f'{state['Ulabel']} (r.l.u.)', f'{state['Ulabel']} (r.l.u.)', 
-              f'{state['Vlabel']} (r.l.u.)', f'{state['Vlabel']} (r.l.u.)', f'{state['Vlabel']} (r.l.u.)', 
+    header = ['hw (meV)', f'{state["Ulabel"]} (r.l.u.)', f'{state["Ulabel"]} (r.l.u.)', f'{state["Ulabel"]} (r.l.u.)', 
+              f'{state["Vlabel"]} (r.l.u.)', f'{state["Vlabel"]} (r.l.u.)', f'{state["Vlabel"]} (r.l.u.)', 
               'Intensity (a.u.)', 'Error (a.u.)']
     
     # リストを1行ごとにまとめる
@@ -81,7 +81,7 @@ def save_I_HKL(state):
                state['I_1d_alongQ'], 
                state['I_1d_alongQ_err'])
 
-    with open(filename, 'w', newline='') as csvfile:
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
         
         # ヘッダーを書き込む
@@ -111,7 +111,7 @@ def save_I_hw(state):
                state['I_1d_alongE'], 
                state['I_1d_alongE_err'])
 
-    with open(filename, 'w', newline='') as csvfile:
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.writer(csvfile)
         
         # ヘッダーを書き込む

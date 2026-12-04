@@ -35,7 +35,7 @@ Current version: **4.1.1**
 ## Running ASYURA
 
 Standalone applications for Windows and macOS are distributed by the HODACA
-team. To run from source (Python 3):
+team. To run from source (Python 3.11 or later):
 
 ```bash
 pip install numpy scipy matplotlib sympy Pillow pyperclip
@@ -69,7 +69,7 @@ python -m pytest tests
 
 | Version | Main changes |
 |---|---|
-| 4.1.1 | **merge** keeps all columns: the data rows of all files are concatenated unchanged under the header of the first file (previously only a fixed subset of columns was written, dropping `rx`/`ry`). Files without `rx`/`ry` columns can be loaded (the tilts of the reference reflection are used). Example data and documentation added. |
+| 4.1.1 | **merge** keeps all columns: the data rows of all files are concatenated unchanged under the header of the first file (previously only a fixed subset of columns was written, dropping `rx`/`ry`). Files without `rx`/`ry` columns can be loaded (the tilts of the reference reflection are used). CSV exports are written as UTF-8 with ASCII headers (saving the foreground/background table failed on Windows with a non-Japanese locale). Runs on Python 3.11. Example data and documentation added. |
 | 4.1.0 | Bins, cuts and smoothing windows use the ratio of sums (summed counts and summed efficiency-corrected monitors), giving correct statistical uncertainties; powder binning uses the same method. Much faster window smoothing, data loading and scan simulation. Fixes for buttons and save menus used before data were available, for the standalone application, and for the χ'' sign at negative energy transfer. |
 | 4.0 | Conversion to (h, k, l) with the SPICE UB matrix and the reference reflection, including sample tilts. |
 | 3.x | Conversion without the UB matrix. Maps made with 3.x are mirrored with respect to the crystal axes. |

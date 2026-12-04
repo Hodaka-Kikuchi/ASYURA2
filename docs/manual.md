@@ -40,7 +40,7 @@ bundled libraries are unpacked.
 
 ### Running from source
 
-ASYURA requires Python 3 and the following packages:
+ASYURA requires Python 3.11 or later and the following packages:
 
 ```
 numpy  scipy  matplotlib  sympy  Pillow  pyperclip
@@ -343,7 +343,7 @@ Conversions between ℏω, E<sub>f</sub>, λ, k, 2θ, d and Q, Bragg angles for
 
 ## 10. Saving data
 
-All saved files are CSV text files.
+All saved files are CSV text files in UTF-8 encoding.
 
 **Save Data (s.c.)**
 
