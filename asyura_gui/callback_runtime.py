@@ -81,7 +81,7 @@ from matplotlib.colors import LogNorm
 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
-from matplotlib.widgets import TextBox
+from .text_entry import SelectableTextBox as TextBox
 
 import statistics as stat
 from scipy import stats

@@ -105,6 +105,12 @@ The window has three sections:
 Plots open in separate Matplotlib windows. Data are saved from the
 **Save Data (s.c.)** and **Save Data (p.)** menus.
 
+The axis and colour ranges of a plot window can be changed in the **xMin**,
+**xMax**, **yMin**, **yMax**, **zMin** and **zMax** boxes; press Enter (or
+click outside the box) to apply. In these boxes, Ctrl+A (Cmd+A on macOS) or a
+double click selects the whole value, dragging with the mouse selects part of
+it, and Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste.
+
 If an action cannot be performed (for example, a plot is requested before
 the data have been binned), ASYURA shows a message that explains what to do
 next.
