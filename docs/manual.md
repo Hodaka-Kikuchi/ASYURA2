@@ -388,10 +388,18 @@ records for the reference channel.
 
 ### 11.2 Channel efficiency
 
-The monitor count M<sub>i</sub> of each data point *i* is scaled by the
-efficiency of its channel:
+HODACA has a single incident-beam monitor, whose count M<sub>i</sub> is
+common to all 24 channels of a measurement point. Differences in detection
+efficiency between the channels are corrected with the vanadium calibration:
+the monitor count of each data point *i* is scaled by the efficiency of its
+channel,
 
-M<sub>i</sub><sup>eff</sup> = M<sub>i</sub> η<sub>n(i)</sub> / η<sub>ref</sub>.
+M<sub>i</sub><sup>eff</sup> = M<sub>i</sub> η<sub>n(i)</sub> / η<sub>ref</sub>,
+
+where η<sub>ref</sub> is the mean of η<sub>n</sub> over the channels in use
+(channels checked in the detector mask are excluded). Earlier releases used
+channel D12 as the reference; the change only rescales all
+intensities by a common constant.
 
 ### 11.3 Binning and uncertainties
 

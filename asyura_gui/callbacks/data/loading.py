@@ -20,6 +20,26 @@ def _tilt_values(rdb, col, fallback):
         return np.full(rdb.shape[0], float(fallback))
     return rdb[:, col - 1]
 
+
+def _efficiency_reference(eta, check_vars=None):
+    """Mean integrated vanadium intensity of the channels in use (used as the efficiency reference).
+
+    Channels checked in the detector mask and channels whose vanadium fit gave no positive, finite
+    intensity are excluded. If no channel is left, all channels with a valid intensity are used.
+    """
+    eta = np.asarray(eta, dtype=float)
+    valid = np.isfinite(eta) & (eta > 0)
+    use = valid.copy()
+    try:
+        masked = np.array([int(v.get()) == 1 for v in (check_vars or [])], dtype=bool)
+    except Exception:
+        masked = np.zeros(0, dtype=bool)
+    if masked.size == eta.size:
+        use &= ~masked
+    if not use.any():
+        use = valid
+    return float(np.mean(eta[use])) if use.any() else 1.0
+
 def loadfile(env):
     bg_type = env.get('bg_type')
     bgt_txt1 = env.get('bgt_txt1')
@@ -155,6 +175,11 @@ def loadfile(env):
         fit_result[0, i] = popt[0] * 2 * (2 * math.log(2))**0.5 * abs(popt[2]) * (math.pi / (4 * math.log(2)))**0.5
         fit_result[1, i] = popt[1]  # 中心
         fit_result[2, i] = 2 * (2 * math.log(2))**0.5 * abs(popt[2])  # FWHM
+
+    # Reference for the channel-efficiency correction: the mean integrated vanadium intensity of the
+    # channels in use (masked channels excluded), so that the result does not depend on a single detector.
+    eta_ref = _efficiency_reference(fit_result[0, :], check_vars)
+    state['eta_ref'] = eta_ref
 
     # Efのtoleranceは保存する。
     # shared variables are stored in state
@@ -513,14 +538,14 @@ def loadfile(env):
                     state['Qvector'][2,24*n+m] = math.sqrt((ki[0,n] - kf[0,24*n+m])**2+(ki[1,n] - kf[1,24*n+m])**2)
                     # エネルギートランスファーの情報を入れる。各検出器の補正として-fit_result[1,m]
                     state['Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
-                    # 強度の情報を入れる。ここでバナジウムとmcuの補正をする。12番を基準とする
+                    # 強度の情報を入れる。ここでバナジウムとmcuの補正をする。チャンネル平均(eta_ref)を基準とする
                     #lorentz_factor = 1/math.sin(math.radians(A2[m]))
                     lorentz_factor = 1
-                    state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
-                    state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
+                    state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
+                    state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
                     # Effective monitor/exposure for ratio-of-sums binning.
                     # I_norm = D * N_mcu / M_eff, including the channel-sensitivity correction.
-                    state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/fit_result[0,11]/lorentz_factor
+                    state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/eta_ref/lorentz_factor
 
             # 全てのデータを格納するボックスを立ち上げる。Qvectorのデータをどんどん連結していく。最初のファイルだけdataboxをQvectorにする。
 
@@ -778,16 +803,16 @@ def loadfile(env):
                                 # エネルギートランスファーの情報を入れる。各検出器の補正として-fit_result[1,m]
                                 state['Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
                                 state['sb_Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
-                                # 強度の情報を入れる。ここでバナジウムとmcuの補正をする。12番を基準とする。
+                                # 強度の情報を入れる。ここでバナジウムとmcuの補正をする。チャンネル平均(eta_ref)を基準とする。
                                 lorentz_factor = 1
-                                state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
-                                state['sb_Qvector'][4,24*n+m] = _bgD[m]/fit_result[0,m]*fit_result[0,11]*N_mcu/_bgM*lorentz_factor
-                                state['Qvector'][5,24*n+m] = (math.sqrt(D[n,m])/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n])*lorentz_factor
+                                state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
+                                state['sb_Qvector'][4,24*n+m] = _bgD[m]/fit_result[0,m]*eta_ref*N_mcu/_bgM*lorentz_factor
+                                state['Qvector'][5,24*n+m] = (math.sqrt(D[n,m])/fit_result[0,m]*eta_ref*N_mcu/mcu[n])*lorentz_factor
                                 # Effective monitor/exposure for ratio-of-sums binning.
                                 # I_norm = D * N_mcu / M_eff, including the channel-sensitivity correction.
-                                state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/fit_result[0,11]/lorentz_factor
-                                state['sb_Qvector'][5,24*n+m] = math.sqrt(_bgD[m])/fit_result[0,m]*fit_result[0,11]*N_mcu/_bgM*lorentz_factor
-                                state['sb_Qvector'][6,24*n+m] = _bgM*fit_result[0,m]/fit_result[0,11]/lorentz_factor
+                                state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/eta_ref/lorentz_factor
+                                state['sb_Qvector'][5,24*n+m] = math.sqrt(_bgD[m])/fit_result[0,m]*eta_ref*N_mcu/_bgM*lorentz_factor
+                                state['sb_Qvector'][6,24*n+m] = _bgM*fit_result[0,m]/eta_ref/lorentz_factor
 
                         else:# 対応するエネルギーが無かった場合
                             if sbtype2.get()==0:# Nanが選択されていない
@@ -805,12 +830,12 @@ def loadfile(env):
                                     state['Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
                                     state['sb_Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
                                     lorentz_factor = 1
-                                    state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
+                                    state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
                                     state['sb_Qvector'][4,24*n+m] = np.nan*lorentz_factor
-                                    state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
+                                    state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
                                     # Effective monitor/exposure for ratio-of-sums binning.
                                     # I_norm = D * N_mcu / M_eff, including the channel-sensitivity correction.
-                                    state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/fit_result[0,11]/lorentz_factor
+                                    state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/eta_ref/lorentz_factor
                                     state['sb_Qvector'][5,24*n+m] = np.nan*lorentz_factor
                                     state['sb_Qvector'][6,24*n+m] = np.nan
                             else:# Nanが選択されている
@@ -1056,16 +1081,16 @@ def loadfile(env):
                                 # エネルギートランスファーの情報を入れる。各検出器の補正として-fit_result[1,m]
                                 state['Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
                                 state['sb_Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
-                                # 強度の情報を入れる。ここでバナジウムとmcuの補正をする。12番を基準とする。
+                                # 強度の情報を入れる。ここでバナジウムとmcuの補正をする。チャンネル平均(eta_ref)を基準とする。
                                 lorentz_factor = 1
-                                state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
-                                state['sb_Qvector'][4,24*n+m] = _bgD[m]/fit_result[0,m]*fit_result[0,11]*N_mcu/_bgM*lorentz_factor
-                                state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
+                                state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
+                                state['sb_Qvector'][4,24*n+m] = _bgD[m]/fit_result[0,m]*eta_ref*N_mcu/_bgM*lorentz_factor
+                                state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
                                 # Effective monitor/exposure for ratio-of-sums binning.
                                 # I_norm = D * N_mcu / M_eff, including the channel-sensitivity correction.
-                                state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/fit_result[0,11]/lorentz_factor
-                                state['sb_Qvector'][5,24*n+m] = math.sqrt(_bgD[m])/fit_result[0,m]*fit_result[0,11]*N_mcu/_bgM*lorentz_factor
-                                state['sb_Qvector'][6,24*n+m] = _bgM*fit_result[0,m]/fit_result[0,11]/lorentz_factor
+                                state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/eta_ref/lorentz_factor
+                                state['sb_Qvector'][5,24*n+m] = math.sqrt(_bgD[m])/fit_result[0,m]*eta_ref*N_mcu/_bgM*lorentz_factor
+                                state['sb_Qvector'][6,24*n+m] = _bgM*fit_result[0,m]/eta_ref/lorentz_factor
 
                         else:# 対応するエネルギーが無かった場合
                             if sbtype2.get()==0:# Nanが選択されていない
@@ -1083,12 +1108,12 @@ def loadfile(env):
                                     state['Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
                                     state['sb_Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
                                     lorentz_factor = 1
-                                    state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
+                                    state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
                                     state['sb_Qvector'][4,24*n+m] = np.nan*lorentz_factor
-                                    state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
+                                    state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
                                     # Effective monitor/exposure for ratio-of-sums binning.
                                     # I_norm = D * N_mcu / M_eff, including the channel-sensitivity correction.
-                                    state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/fit_result[0,11]/lorentz_factor
+                                    state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/eta_ref/lorentz_factor
                                     state['sb_Qvector'][5,24*n+m] = np.nan*lorentz_factor
                                     state['sb_Qvector'][6,24*n+m] = np.nan
                             elif sbtype2.get()==1:# Nanoptionがon
@@ -1228,11 +1253,11 @@ def loadfile(env):
                         # エネルギートランスファーの情報を入れる。各検出器の補正として-fit_result[1,m]
                         state['Qvector'][3,24*n+m] = e[n]-fit_result[1,m]
                         lorentz_factor = 1
-                        state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
-                        state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*fit_result[0,11]*N_mcu/mcu[n]*lorentz_factor
+                        state['Qvector'][4,24*n+m] = D[n,m]/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
+                        state['Qvector'][5,24*n+m] = math.sqrt(D[n,m])/fit_result[0,m]*eta_ref*N_mcu/mcu[n]*lorentz_factor
                         # Effective monitor/exposure for ratio-of-sums binning.
                         # I_norm = D * N_mcu / M_eff, including the channel-sensitivity correction.
-                        state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/fit_result[0,11]/lorentz_factor
+                        state['Qvector'][6,24*n+m] = mcu[n]*fit_result[0,m]/eta_ref/lorentz_factor
 
                 # 全てのデータを格納するボックスを立ち上げる。Qvectorのデータをどんどん連結していく。最初のファイルだけdataboxをQvectorにする。
                 if i == 0:
@@ -1365,9 +1390,9 @@ def loadfile(env):
                         # エネルギートランスファーの情報を入れる。各検出器の補正として-fit_result[1,m]
                         state['sb_Qvector'][3,24*n+m] = sb_e[n]-fit_result[1,m]
                         lorentz_factor = 1
-                        state['sb_Qvector'][4,24*n+m] = sb_D[n,m]/fit_result[0,m]*fit_result[0,11]*N_mcu/sb_mcu[n]*lorentz_factor
-                        state['sb_Qvector'][5,24*n+m] = math.sqrt(sb_D[n,m])/fit_result[0,m]*fit_result[0,11]*N_mcu/sb_mcu[n]*lorentz_factor
-                        state['sb_Qvector'][6,24*n+m] = sb_mcu[n]*fit_result[0,m]/fit_result[0,11]/lorentz_factor
+                        state['sb_Qvector'][4,24*n+m] = sb_D[n,m]/fit_result[0,m]*eta_ref*N_mcu/sb_mcu[n]*lorentz_factor
+                        state['sb_Qvector'][5,24*n+m] = math.sqrt(sb_D[n,m])/fit_result[0,m]*eta_ref*N_mcu/sb_mcu[n]*lorentz_factor
+                        state['sb_Qvector'][6,24*n+m] = sb_mcu[n]*fit_result[0,m]/eta_ref/lorentz_factor
                 # 全てのデータを格納するボックスを立ち上げる。sb_Qvectorのデータをどんどん連結していく。最初のファイルだけdataboxをsb_Qvectorにする。
                 if i == 0:
                     sb_Databox=state['sb_Qvector']
