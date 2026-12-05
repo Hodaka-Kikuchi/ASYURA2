@@ -279,6 +279,13 @@ Display tabs:
   V–ℏω at fixed V or U. The **±** fields set the integration half-widths.
 - **1D view** – cuts: **ℏω vs I** at fixed (U, V), and I vs U or I vs V at fixed
   ℏω. The **add** buttons overlay further cuts on the same figure.
+  Cuts are drawn as open circles with error bars (no connecting lines). If the
+  I range in the main window is empty, the y range covers every point including
+  its error bar, also below zero after background subtraction; an **add**
+  overlay widens it when the new cut does not fit, unless the range has been set
+  in the main window or in the yMin/yMax boxes. The y-axis label is χ″ when
+  χ″ is selected as the Intensity Type. The same applies to the Advanced and
+  powder 1D cuts.
 - **Advanced** – cuts and maps along arbitrary directions:
   **hkl vs ℏω** and **hkl vs I** along a path from (h, k, l) **from** to
   **to**, and **ℏω vs I** at an arbitrary (h, k, l). **±δhkl(hor)** and
