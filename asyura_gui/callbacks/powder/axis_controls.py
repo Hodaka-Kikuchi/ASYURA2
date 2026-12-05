@@ -172,7 +172,7 @@ def xaxis_selectp(env):
     state['fig_tas'] = plt.gcf().number
     fig10.subplots_adjust(left=0.30,bottom=0.2)
     ax10 = fig10.add_subplot(111)
-    xlist =['Pt','c2 (deg)', 'a2 (deg)', 'q (Å^-1)' ,'h (r.l.u.)', 'k (r.l.u.)', 'l (r.l.u.)', 'e (meV)', 'T (K)']
+    xlist =['Pt','c2 (deg)', 'a2 (deg)', 'q (Å$^{-1}$)' ,'h (r.l.u.)', 'k (r.l.u.)', 'l (r.l.u.)', 'e (meV)', 'T (K)']
     plt.xlabel(xlist[x_select])
     plt.ylabel("Intensity (count)")
     ax10.errorbar(xbox[x_select,:], ybox[y_select,:], yerr=ybox[y_select,:]**(1/2), capsize=10, label='Detector'+str(y_select+1))

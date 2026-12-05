@@ -283,6 +283,14 @@ Display tabs:
   **hkl vs ℏω** and **hkl vs I** along a path from (h, k, l) **from** to
   **to**, and **ℏω vs I** at an arbitrary (h, k, l). **±δhkl(hor)** and
   **±δhkl(ver)** are the integration half-widths along U and V.
+
+The 2D, 1D and Advanced views integrate the individual data points over the
+given ranges, so an integration range such as U = 0.33 ± 0.05 is used exactly,
+independent of the bin width (Sec. [11.3](#113-binning-and-uncertainties)). The
+output bins (pixels of a 2D map, points of a 1D cut) are the bins of the grid,
+including window smoothing. A half-width of 0 selects the single bin nearest to
+the given centre. In the Advanced views, the points within ±δhkl of the line
+from **from** to **to** are used (±0: half a bin).
 - **TAS mode** – the raw counts and √N errors of one channel of the first
   foreground file, plotted against a chosen motor (**x-axis**). **detector**
   selects the channel; **add data** overlays another channel. This mode is
@@ -313,7 +321,8 @@ the single-crystal mode.
   Sec. [7.1](#71-slicing-mode-grid-binning).
 - **2D view** – **Q vs ℏω** map.
 - **1D view** – **ℏω vs I** at fixed Q ± range and **Q vs I** at fixed ℏω ±
-  range, with **add** buttons.
+  range, with **add** buttons. As in the single-crystal mode, the data points
+  are integrated over the exact ranges.
 - **TAS mode** – as in Sec. [7.1](#71-slicing-mode-grid-binning).
 
 ---
@@ -417,8 +426,12 @@ I = N<sub>0</sub> Σ D<sub>i</sub> / Σ M<sub>i</sub><sup>eff</sup>,
 where D<sub>i</sub> are the detector counts and N<sub>0</sub> is **N_mcu**. The
 counts are summed first and the normalization is applied to the sum, so the
 counting statistics are propagated correctly. Integrations in the 2D, 1D and
-Advanced views are equivalent to one large bin containing all points in the
-integration range. The statistical uncertainties of the vanadium calibration
+Advanced views are one large bin containing all points in the integration
+range: the converted data points themselves are selected (lo ≤ x ≤ hi), not
+the grid cells whose centres lie in the range, so the range does not depend on
+the bin width. (Up to commit e171ce8, whole cells were combined, which rounded the
+range to the cell boundaries.) Foreground and background are
+integrated over the same range and then subtracted (Sec. 11.5). The statistical uncertainties of the vanadium calibration
 and of the monitor are neglected. A bin with zero counts has zero
 uncertainty; take this into account when fitting.
 

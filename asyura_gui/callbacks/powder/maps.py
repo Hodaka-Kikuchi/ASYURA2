@@ -69,8 +69,8 @@ def show_powderEmap(env):
             im=plt.pcolormesh(state['Q'], state['hwlist_p'] , state['Ipow'], cmap='jet', norm = LogNorm(vmin=z_min, vmax=z_max))
     cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
     # カラーバーのタイトルを設定
-    cbar.set_label('Intenisty (a.u.)')
-    ax.set_xlabel("Q (Å^-1)")
+    cbar.set_label('Intensity (a.u.)')
+    ax.set_xlabel("Q (Å$^{-1}$)")
     ax.set_ylabel("ℏω (meV)")
     ax.set_xlim(Qlim_min,Qlim_max)
     ax.set_ylim(Elim_min,Elim_max)

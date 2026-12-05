@@ -45,62 +45,10 @@ def constQmap_1D(env):
         for ne in range(hw_num-2):
             hwlist6[ne+1] = (float(energy_axis[ne])+float(energy_axis[ne+1]))/2
 
-    if Upm==0:
-        Ind_1dE_U = [np.abs(state['QU2'] - Uc).argmin()]
-    else:
-        ind_1dE_U = list(zip(*np.where((Uc - Upm <= state['QU2'] ) & (state['QU2'] <= Uc + Upm))))
-        Ind_1dE_U = list(np.ravel(ind_1dE_U))
-
-    if Vpm==0:
-        Ind_1dE_V = [np.abs(state['QV2'] - Vc).argmin()]
-    else:
-        ind_1dE_V = list(zip(*np.where((Vc - Vpm <= state['QV2'] ) & (state['QV2'] <= Vc + Vpm))))
-        Ind_1dE_V = list(np.ravel(ind_1dE_V))
-
-    # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-    if len(Ind_1dE_U)!=0 and len(Ind_1dE_V)!=0:
-        #旧コード
-        #I_hw1d1 = np.nanmean(I[:,ind_1dE_V,:],axis = 1)
-        #Ierr_hw1d1 = ((np.nansum(Ierr[:,ind_1dE_V,:]*Ierr[:,ind_1dE_V,:],axis = 1))**(1/2))/len(ind_1dE_V)
-        # 強度はNan値を省いて足し、Nan値を省いた値の個数で割る。誤差に関してはNan値を省いて２乗和を取り、平方根を取ってから、NaN値を省いた値の個数で割る
-        """
-        I_hw1d1=np.zeros((len(energylist),len(QV)-1))
-        Ierr_hw1d1=np.zeros((len(energylist),len(QV)-1))
-        for ll in range(len(energylist)):
-            for nn in range(len(QV)-1):
-                n_nanind0 = (list(zip(*np.where(~np.isnan(I[ll,nn,Ind_1dE_U])))))
-                N_nanind0 = list(np.ravel(n_nanind0)[::1])
-                if N_nanind0:
-                    I_hw1d1[ll,nn] = np.nansum(I[ll,nn,Ind_1dE_U])/(len(N_nanind0))
-                    Ierr_hw1d1[ll,nn] = ((np.nansum(np.multiply(Ierr[ll,nn,Ind_1dE_U],Ierr[ll,nn,Ind_1dE_U])))**(1/2))/(len(N_nanind0))
-                else:
-                    I_hw1d1[ll,nn] = np.nan
-                    Ierr_hw1d1[ll,nn] = np.nan
-
-        global I_hw1d2,Ierr_hw1d2
-        #I_hw1d2 = np.nanmean(I_hw1d1[:,:,ind_1dE_U],axis = 2)
-        #Ierr_hw1d2 = ((np.nansum(Ierr_hw1d1[:,:,ind_1dE_U]*Ierr_hw1d1[:,:,ind_1dE_U],axis = 2))**(1/2))/len(ind_1dE_U)
-        I_hw1d2 = np.zeros(len(energylist))
-        Ierr_hw1d2 = np.zeros(len(energylist))
-        for ll in range(len(energylist)):
-            n_nanind = (list(zip(*np.where(~np.isnan(I_hw1d1[ll,Ind_1dE_V])))))
-            N_nanind = list(np.ravel(n_nanind)[::1])
-            if N_nanind:
-                #I_1DU[mm]=np.sum(I_ce[ind_cE1dV,mm][~np.isnan(I_ce[ind_cE1dV,ll])])/(len(I_ce[n_nanind[0]]))
-                I_hw1d2[ll] = (np.nansum(I_hw1d1[ll,Ind_1dE_V]))/(len(N_nanind))
-                Ierr_hw1d2[ll] = ((np.nansum(np.multiply(Ierr_hw1d1[ll,Ind_1dE_V],Ierr_hw1d1[ll,Ind_1dE_V])))**(1/2))/(len(N_nanind))
-            else:
-                I_hw1d2[ll] = np.nan
-                Ierr_hw1d2[ll] = np.nan
-        """
-
-        # shared variables are stored in state
-        state['I_hw1d2'] = np.zeros(len(energy_axis))
-        state['Ierr_hw1d2'] = np.zeros(len(energy_axis))
-
-        for ll in range(len(energy_axis)):
-            # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-            state['I_hw1d2'][ll], state['Ierr_hw1d2'][ll] = combine_state_cells(state, lambda a: a[ll, Ind_1dE_V[0]:Ind_1dE_V[-1]+1, Ind_1dE_U[0]:Ind_1dE_U[-1]+1])
+    if Upm >= 0 and Vpm >= 0:
+        # exact integration ranges: the individual data points are integrated
+        # (asyura_gui/cut_tools.py) instead of whole cells of the map
+        state['I_hw1d2'], state['Ierr_hw1d2'] = point_cut(state, ['E'], dict(U=pm_range(Uc, Upm), V=pm_range(Vc, Vpm)))
 
 
         # 例外処理
@@ -239,31 +187,10 @@ def constQmap_1D2(env):
         for ne in range(hw_num-2):
             hwlist6[ne+1] = (float(energy_axis[ne])+float(energy_axis[ne+1]))/2
 
-        if Upm==0:
-            Ind_1dE_U = [np.abs(state['QU2'] - Uc).argmin()]
-        else:
-            ind_1dE_U = list(zip(*np.where((Uc - Upm <= state['QU2'] ) & (state['QU2'] <= Uc + Upm))))
-            Ind_1dE_U = list(np.ravel(ind_1dE_U))
-
-        if Vpm==0:
-            Ind_1dE_V = [np.abs(state['QV2'] - Vc).argmin()]
-        else:
-            ind_1dE_V = list(zip(*np.where((Vc - Vpm <= state['QV2'] ) & (state['QV2'] <= Vc + Vpm))))
-            Ind_1dE_V = list(np.ravel(ind_1dE_V))
-
-        # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-        if len(Ind_1dE_U)!=0 and len(Ind_1dE_V)!=0:
-            #旧コード
-            #I_hw1d1 = np.nanmean(I[:,ind_1dE_V,:],axis = 1)
-            #Ierr_hw1d1 = ((np.nansum(Ierr[:,ind_1dE_V,:]*Ierr[:,ind_1dE_V,:],axis = 1))**(1/2))/len(ind_1dE_V)
-            # 強度はNan値を省いて足し、Nan値を省いた値の個数で割る。誤差に関してはNan値を省いて２乗和を取り、平方根を取ってから、NaN値を省いた値の個数で割る
-            # shared variables are stored in state
-            state['I_hw1d2'] = np.zeros(len(energy_axis))
-            state['Ierr_hw1d2'] = np.zeros(len(energy_axis))
-
-            for ll in range(len(energy_axis)):
-                # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                state['I_hw1d2'][ll], state['Ierr_hw1d2'][ll] = combine_state_cells(state, lambda a: a[ll, Ind_1dE_V[0]:Ind_1dE_V[-1]+1, Ind_1dE_U[0]:Ind_1dE_U[-1]+1])
+        if Upm >= 0 and Vpm >= 0:
+            # exact integration ranges: the individual data points are integrated
+            # (asyura_gui/cut_tools.py) instead of whole cells of the map
+            state['I_hw1d2'], state['Ierr_hw1d2'] = point_cut(state, ['E'], dict(U=pm_range(Uc, Upm), V=pm_range(Vc, Vpm)))
 
             # 例外処理
             if len(list(zip(*np.where(~np.isnan(state['I_hw1d2'])))))!=0:
@@ -324,28 +251,10 @@ def constE_1D_U(env):
     for ne in range(len(state['energylist'])):
         hwlist3[ne] = float(state['energylist'][ne])
 
-    if Epm==0:
-        Ind_e = [np.abs(hwlist3 - Ec).argmin()]
-    else:
-        ind_e = list(zip(*np.where(( Ec - Epm <=  hwlist3 ) & (  hwlist3 <= Ec + Epm ))))
-        Ind_e = list(np.ravel(ind_e))
-
-    if Vpm==0:
-        Ind_cE1dV = [np.abs(state['QV2'] - Vc).argmin()]
-    else:
-        ind_cE1dV = list(zip(*np.where((Vc - Vpm <= state['QV2'] ) & (state['QV2'] <= Vc + Vpm))))
-        Ind_cE1dV = list(np.ravel(ind_cE1dV))
-
-    # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-    if len(Ind_e)!=0 and len(Ind_cE1dV)!=0:
-        # 強度はNan値を省いて足し、Nan値を省いた値の個数で割る。誤差に関してはNan値を省いて２乗和を取り、平方根を取ってから、NaN値を省いた値の個数で割る
-        # shared variables are stored in state
-        state['I_1DU'] = np.zeros(len(state['QU'])-1)
-        state['Ierr_1DU'] = np.zeros(len(state['QU'])-1)
-
-        for mm in range(len(state['QU'])-1):
-            # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-            state['I_1DU'][mm], state['Ierr_1DU'][mm] = combine_state_cells(state, lambda a: a[Ind_e[0]:Ind_e[-1]+1,Ind_cE1dV[0]:Ind_cE1dV[-1]+1,mm])
+    if Epm >= 0 and Vpm >= 0:
+        # exact integration ranges: the individual data points are integrated
+        # (asyura_gui/cut_tools.py) instead of whole cells of the map
+        state['I_1DU'], state['Ierr_1DU'] = point_cut(state, ['U'], dict(E=pm_range(Ec, Epm), V=pm_range(Vc, Vpm)))
 
         #例外処理
         if len(list(zip(*np.where(~np.isnan(state['I_1DU'])))))!=0:
@@ -419,7 +328,7 @@ def constE_1D_U(env):
             #ax.text(0.3,1.1,' ± %.3f (r.l.u.)' %Vpm, transform=ax.transAxes)
             #plt.text(0.1,1.05,'E = %.3f' %Ec, transform=ax.transAxes)
             #plt.text(0.3,1.05,' ± %.3f meV' %Epm, transform=ax.transAxes)
-            plt.xlabel(str(state['Ulabel']))
+            plt.xlabel(str(state['Ulabel']) + ' (r.l.u.)')
             plt.ylabel("Intensity (a. u.)")
             ax8.errorbar(state['QU2'], state['I_1DU'], yerr=state['Ierr_1DU'], capsize=10,label=f'E={Ec}±{Epm}meV, {txt_vl.get()}={Vc}±{Vpm}(r.l.u.)')
 
@@ -476,26 +385,10 @@ def constE_1D_U2(env):
         for ne in range(len(state['energylist'])):
             hwlist3[ne] = float(state['energylist'][ne])
 
-        if Epm==0:
-            Ind_e = [np.abs(hwlist3 - Ec).argmin()]
-        else:
-            ind_e = list(zip(*np.where(( Ec - Epm <=  hwlist3 ) & (  hwlist3 <= Ec + Epm ))))
-            Ind_e = list(np.ravel(ind_e))
-
-        if Vpm==0:
-            Ind_cE1dV = [np.abs(state['QV2'] - Vc).argmin()]
-        else:
-            ind_cE1dV = list(zip(*np.where((Vc - Vpm <= state['QV2'] ) & (state['QV2'] <= Vc + Vpm))))
-            Ind_cE1dV = list(np.ravel(ind_cE1dV))
-
-        # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-        if len(Ind_e)!=0 and len(Ind_cE1dV)!=0:
-            # shared variables are stored in state
-            state['I_1DU'] = np.zeros(len(state['QU'])-1)
-            state['Ierr_1DU'] = np.zeros(len(state['QU'])-1)
-            for mm in range(len(state['QU'])-1):
-                # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                state['I_1DU'][mm], state['Ierr_1DU'][mm] = combine_state_cells(state, lambda a: a[Ind_e[0]:Ind_e[-1]+1,Ind_cE1dV[0]:Ind_cE1dV[-1]+1,mm])
+        if Epm >= 0 and Vpm >= 0:
+            # exact integration ranges: the individual data points are integrated
+            # (asyura_gui/cut_tools.py) instead of whole cells of the map
+            state['I_1DU'], state['Ierr_1DU'] = point_cut(state, ['U'], dict(E=pm_range(Ec, Epm), V=pm_range(Vc, Vpm)))
 
             #例外処理
             if len(list(zip(*np.where(~np.isnan(state['I_1DU'])))))!=0:
@@ -557,27 +450,10 @@ def constE_1D_V(env):
     for ne in range(len(state['energylist'])):
         hwlist2[ne] = float(state['energylist'][ne])
 
-    if Epm==0:
-        Ind_e = [np.abs(hwlist2 - Ec).argmin()]
-    else:
-        ind_e = list(zip(*np.where(( Ec - Epm <=  hwlist2 ) & (  hwlist2 <= Ec + Epm ))))
-        Ind_e = list(np.ravel(ind_e))
-
-    if Upm==0:
-        Ind_cE1dU = [np.abs(state['QU2'] - Uc).argmin()]
-    else:
-        ind_cE1dU = list(zip(*np.where((Uc - Upm <= state['QU2'] ) & (state['QU2'] <= Uc + Upm))))
-        Ind_cE1dU = list(np.ravel(ind_cE1dU))
-
-    # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-    if len(Ind_e)!=0 and len(Ind_cE1dU)!=0:
-        # Nan値を省いて２乗和を取り、平方根を取ってから、NaN値を省いた値の個数で割る          
-        # shared variables are stored in state
-        state['I_1DV'] = np.zeros(len(state['QV'])-1)
-        state['Ierr_1DV'] = np.zeros(len(state['QV'])-1)
-        for nn in range(len(state['QV'])-1):
-            # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-            state['I_1DV'][nn], state['Ierr_1DV'][nn] = combine_state_cells(state, lambda a: a[Ind_e[0]:Ind_e[-1]+1,nn,Ind_cE1dU[0]:Ind_cE1dU[-1]+1])
+    if Epm >= 0 and Upm >= 0:
+        # exact integration ranges: the individual data points are integrated
+        # (asyura_gui/cut_tools.py) instead of whole cells of the map
+        state['I_1DV'], state['Ierr_1DV'] = point_cut(state, ['V'], dict(E=pm_range(Ec, Epm), U=pm_range(Uc, Upm)))
 
         #例外処理
         if len(list(zip(*np.where(~np.isnan(state['I_1DV'])))))!=0:
@@ -651,7 +527,7 @@ def constE_1D_V(env):
             #plt.text(0.3,1.1,' ± %.3f (r.l.u.)' %Upm, transform=ax.transAxes)
             #plt.text(0.1,1.05,'E = %.3f' %Ec, transform=ax.transAxes)
             #plt.text(0.3,1.05,' ± %.3f meV' %Epm, transform=ax.transAxes)
-            plt.xlabel(str(state['Vlabel']))
+            plt.xlabel(str(state['Vlabel']) + ' (r.l.u.)')
             plt.ylabel("Intensity (a. u.)")
             ax7.errorbar(state['QV2'], state['I_1DV'], yerr=state['Ierr_1DV'], capsize=10,label=f'E={Ec}±{Epm}meV, {txt_ul.get()}={Uc}±{Upm}(r.l.u.)')
 
@@ -710,26 +586,10 @@ def constE_1D_V2(env):
         for ne in range(len(state['energylist'])):
             hwlist2[ne] = float(state['energylist'][ne])
 
-        if Epm==0:
-            Ind_e = [np.abs(hwlist2 - Ec).argmin()]
-        else:
-            ind_e = list(zip(*np.where(( Ec - Epm <=  hwlist2 ) & (  hwlist2 <= Ec + Epm ))))
-            Ind_e = list(np.ravel(ind_e))
-
-        if Upm==0:
-            Ind_cE1dU = [np.abs(state['QU2'] - Uc).argmin()]
-        else:
-            ind_cE1dU = list(zip(*np.where((Uc - Upm <= state['QU2'] ) & (state['QU2'] <= Uc + Upm))))
-            Ind_cE1dU = list(np.ravel(ind_cE1dU))
-
-        # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-        if len(Ind_e)!=0 and len(Ind_cE1dU)!=0:
-            # shared variables are stored in state
-            state['I_1DV'] = np.zeros(len(state['QV'])-1)
-            state['Ierr_1DV'] = np.zeros(len(state['QV'])-1)
-            for nn in range(len(state['QV'])-1):
-                # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                state['I_1DV'][nn], state['Ierr_1DV'][nn] = combine_state_cells(state, lambda a: a[Ind_e[0]:Ind_e[-1]+1,nn,Ind_cE1dU[0]:Ind_cE1dU[-1]+1])
+        if Epm >= 0 and Upm >= 0:
+            # exact integration ranges: the individual data points are integrated
+            # (asyura_gui/cut_tools.py) instead of whole cells of the map
+            state['I_1DV'], state['Ierr_1DV'] = point_cut(state, ['V'], dict(E=pm_range(Ec, Epm), U=pm_range(Uc, Upm)))
 
             #例外処理
             if len(list(zip(*np.where(~np.isnan(state['I_1DV'])))))!=0:

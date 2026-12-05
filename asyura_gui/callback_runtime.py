@@ -82,6 +82,7 @@ from matplotlib.colors import LogNorm
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 from .text_entry import SelectableTextBox as TextBox
+from .cut_tools import point_cut, pm_range, line_band
 
 import statistics as stat
 from scipy import stats

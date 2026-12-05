@@ -209,8 +209,8 @@ def disp3D(env):
     elif color_mode_var.get() == "coloroff": 
         # 単色（例：グレー）で描画
         sc = ax.scatter(x/state['NU1'], y/state['NV1'], z, c='gray', s=pt_s)
-    ax.set_xlabel(str(state['Ulabel']))
-    ax.set_ylabel(str(state['Vlabel']))
+    ax.set_xlabel(str(state['Ulabel']) + ' (r.l.u.)')
+    ax.set_ylabel(str(state['Vlabel']) + ' (r.l.u.)')
     ax.set_zlabel('ℏω (meV)')
     #ax.set_title('3D Scatter (Rotating View)')
 
@@ -446,8 +446,8 @@ def scatter_2d_cE(env):
             cbar.update_ticks()
 
     # 軸ラベル
-    ax.set_xlabel(str(state['Ulabel']))
-    ax.set_ylabel(str(state['Vlabel']))
+    ax.set_xlabel(str(state['Ulabel']) + ' (r.l.u.)')
+    ax.set_ylabel(str(state['Vlabel']) + ' (r.l.u.)')
 
     # タイトル（ℏω = 中心 ± 幅）
     z_center = (z_min + z_max) / 2
@@ -863,7 +863,7 @@ def scatter_2d_cU(env):
             cbar.locator = mticker.LogLocator(numticks=3)
         cbar.update_ticks()
 
-    ax.set_xlabel(str(Vlabel2))
+    ax.set_xlabel(str(Vlabel2) + ' (r.l.u.)')
     ax.set_ylabel("ℏω (meV)")
     #plt.title(f"2D Slice: {z_min} ≤ ℏω ≤ {z_max} meV")
     ax.set_title(f"{txt_ul.get()} = {x_center:.3f} ± {x_error:.3f} (r.l.u.)")
@@ -941,6 +941,7 @@ def scatter_2d_cV(env):
     txt_3dsca_2v = env.get('txt_3dsca_2v')
     txt_dhw = env.get('txt_dhw')
     txt_pcs = env.get('txt_pcs')
+    txt_vl = env.get('txt_vl')
     txt_rQ = env.get('txt_rQ')
     txt_ul = env.get('txt_ul')
     txt_vr_I1 = env.get('txt_vr_I1')
@@ -1277,6 +1278,9 @@ def scatter_2d_cV(env):
     ax.grid(grid_var.get())
     ax.set_xlim(xlim_min, xlim_max)
     ax.set_ylim(zlim_min, zlim_max)
+    ax.set_xlabel(str(Ulabel2) + ' (r.l.u.)')
+    ax.set_ylabel("ℏω (meV)")
+    ax.set_title(f"{txt_vl.get()} = {y_center:.3f} ± {y_error:.3f} (r.l.u.)")
 
     # 初期値設定
     default_xmin = round(xlim_min, 3)
@@ -1411,9 +1415,9 @@ def show_3DconEmap(env):
     #sb1=z_max#初期値を一応セット
     cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))#カラーバーの目盛りについて最小値、中央値、最大値を表示する。
     # カラーバーのタイトルを設定
-    cbar.set_label('Intenisty (a.u.)')
-    ax.set_xlabel(str(state['Ulabel']))
-    ax.set_ylabel(str(state['Vlabel']))
+    cbar.set_label('Intensity (a.u.)')
+    ax.set_xlabel(str(state['Ulabel']) + ' (r.l.u.)')
+    ax.set_ylabel(str(state['Vlabel']) + ' (r.l.u.)')
     #, cmap="jet", extend='both',ticks=np.linspace(vmin, vmax, 5)
     #plt.axis('tight')
     #横スライドでエネルギートランスファーを変更、縦スライドで強度の最大値を変更
@@ -1475,8 +1479,8 @@ def show_3DconEmap(env):
                 ax.pcolormesh(state['QU'], state['QV'], state['I'][sa1,:,:], cmap='jet', norm = LogNorm(vmin=zmin_val, vmax=zmax_val))
                 cbar.mappable.set_clim(vmin=zmin_val, vmax=zmax_val)  # カラーバーのレンジを更新
                 fig1.canvas.draw_idle()
-        ax.set_xlabel(str(state['Ulabel']))
-        ax.set_ylabel(str(state['Vlabel']))
+        ax.set_xlabel(str(state['Ulabel']) + ' (r.l.u.)')
+        ax.set_ylabel(str(state['Vlabel']) + ' (r.l.u.)')
         ax.set_xlim(xmin_val,xmax_val) # x軸のレンジを更新
         ax.set_ylim(ymin_val,ymax_val) # y軸のレンジを更新
 

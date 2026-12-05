@@ -18,17 +18,10 @@ def show_1D_EvsI(env):
     state['Ipow_1dei'] = np.zeros(len(state['energylist']))
     state['Ipowerr_1dei'] = np.zeros(len(state['energylist']))
     # 条件を満たすインデックスを取得。
-    if Qpm==0:
-        Pow1D_Q = [np.abs(state['Q2'] - Qc).argmin()]
-    else:
-        pow1D_Q = list(zip(*np.where((Qc - Qpm <= state['Q2']) & (state['Q2'] <= Qc + Qpm))))
-        Pow1D_Q = list(np.ravel(pow1D_Q))
-    # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-    if len(Pow1D_Q)!=0:
-        for ll in range(len(state['energylist'])):
-            # Monitor-weighted: equals N_mcu*sum(D)/sum(M_eff) over the selected cells
-            state['Ipow_1dei'][ll], state['Ipowerr_1dei'][ll] = combine_state_cells(
-                state, lambda a: a[ll,Pow1D_Q], 'Ipow')
+    if Qpm >= 0:
+        # exact integration ranges: the individual data points are integrated
+        # (asyura_gui/cut_tools.py) instead of whole cells of the map
+        state['Ipow_1dei'], state['Ipowerr_1dei'] = point_cut(state, ['E'], dict(Q=pm_range(Qc, Qpm)), mode='powder')
 
         # 例外処理
         if len(list(zip(*np.where(~np.isnan(state['Ipow_1dei'])))))!=0:
@@ -101,7 +94,7 @@ def show_1D_EvsI(env):
             #plt.text(0.3,1.1,' ± %.3f (r.l.u.)' %Qpm, transform=ax.transAxes)
             plt.xlabel("ℏω (meV)")
             plt.ylabel("Intensity (a. u.)")
-            ax12.errorbar(state['energylist'], state['Ipow_1dei'], yerr=state['Ipowerr_1dei'], capsize=10,label='Q='+str(Qc)+'±'+str(Qpm)+'(Å^-1)')
+            ax12.errorbar(state['energylist'], state['Ipow_1dei'], yerr=state['Ipowerr_1dei'], capsize=10,label='Q='+str(Qc)+'±'+str(Qpm)+'(Å$^{-1}$)')
 
             gt=gridtypep.get()
             if gt == 0:
@@ -141,23 +134,16 @@ def btn_click_1DPE(env):
         state['Ipow_1dei'] = np.zeros(len(state['energylist']))
         state['Ipowerr_1dei'] = np.zeros(len(state['energylist']))
         # 条件を満たすインデックスを取得。
-        if Qpm==0:
-            Pow1D_Q = [np.abs(state['Q2'] - Qc).argmin()]
-        else:
-            pow1D_Q = list(zip(*np.where((Qc - Qpm <= state['Q2']) & (state['Q2'] <= Qc + Qpm))))
-            Pow1D_Q = list(np.ravel(pow1D_Q))
-        # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-        if len(Pow1D_Q)!=0:
-            for ll in range(len(state['energylist'])):
-                # Monitor-weighted: equals N_mcu*sum(D)/sum(M_eff) over the selected cells
-                state['Ipow_1dei'][ll], state['Ipowerr_1dei'][ll] = combine_state_cells(
-                    state, lambda a: a[ll,Pow1D_Q], 'Ipow')
+        if Qpm >= 0:
+            # exact integration ranges: the individual data points are integrated
+            # (asyura_gui/cut_tools.py) instead of whole cells of the map
+            state['Ipow_1dei'], state['Ipowerr_1dei'] = point_cut(state, ['E'], dict(Q=pm_range(Qc, Qpm)), mode='powder')
 
             # 例外処理
             if len(list(zip(*np.where(~np.isnan(state['Ipow_1dei'])))))!=0:         
                 fig12 = plt.figure(state['oneDPE'])
                 ax12 = fig12.gca()
-                ax12.errorbar(state['energylist'], state['Ipow_1dei'], yerr=state['Ipowerr_1dei'], capsize=10,label='Q='+str(Qc)+'±'+str(Qpm)+'(Å^-1)')
+                ax12.errorbar(state['energylist'], state['Ipow_1dei'], yerr=state['Ipowerr_1dei'], capsize=10,label='Q='+str(Qc)+'±'+str(Qpm)+'(Å$^{-1}$)')
                 at=axistypep.get()
                 if at==1:
                     plt.yscale('log')
@@ -190,17 +176,10 @@ def show_1D_QvsI(env):
     for ne in range(len(state['energylist'])):
         hwlist_p2[ne] = float(state['energylist'][ne])
     # 条件を満たすインデックスを取得。
-    if Epm==0:
-        Pow1D_E = [np.abs(hwlist_p2 - Ec).argmin()]
-    else:
-        pow1D_E = list(zip(*np.where((Ec - Epm <= hwlist_p2) & (hwlist_p2 <= Ec + Epm))))
-        Pow1D_E = list(np.ravel(pow1D_E))
-    # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-    if len(Pow1D_E)!=0:
-        for qq in range(len(state['Q2'])):
-            # Monitor-weighted: equals N_mcu*sum(D)/sum(M_eff) over the selected cells
-            state['Ipow_1dqi'][qq], state['Ipowerr_1dqi'][qq] = combine_state_cells(
-                state, lambda a: a[Pow1D_E,qq], 'Ipow')
+    if Epm >= 0:
+        # exact integration ranges: the individual data points are integrated
+        # (asyura_gui/cut_tools.py) instead of whole cells of the map
+        state['Ipow_1dqi'], state['Ipowerr_1dqi'] = point_cut(state, ['Q'], dict(E=pm_range(Ec, Epm)), mode='powder')
 
         # 例外処理
         if len(list(zip(*np.where(~np.isnan(state['Ipow_1dqi'])))))!=0:
@@ -272,7 +251,7 @@ def show_1D_QvsI(env):
             ax13 = fig13.add_subplot(111)
             #plt.text(0.1,1.1,'E = %.3f' %Ec, transform=ax.transAxes)
             #plt.text(0.3,1.1,' ± %.3f (r.l.u.)' %Epm, transform=ax.transAxes)
-            plt.xlabel("Q (Å^-1)")
+            plt.xlabel("Q (Å$^{-1}$)")
             plt.ylabel("Intensity (a. u.)")
             ax13.errorbar(state['Q2'], state['Ipow_1dqi'], yerr=state['Ipowerr_1dqi'], capsize=10,label='E='+str(Ec)+'±'+str(Epm)+'meV')
             # shared variables are stored in state
@@ -320,17 +299,10 @@ def btn_click_1DPQ(env):
         for ne in range(len(state['energylist'])):
             hwlist_p2[ne] = float(state['energylist'][ne])
         # 条件を満たすインデックスを取得。
-        if Epm==0:
-            Pow1D_E = [np.abs(hwlist_p2 - Ec).argmin()]
-        else:
-            pow1D_E = list(zip(*np.where((Ec - Epm <= hwlist_p2) & (hwlist_p2 <= Ec + Epm))))
-            Pow1D_E = list(np.ravel(pow1D_E))
-        # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-        if len(Pow1D_E)!=0:
-            for qq in range(len(state['Q2'])):
-                # Monitor-weighted: equals N_mcu*sum(D)/sum(M_eff) over the selected cells
-                state['Ipow_1dqi'][qq], state['Ipowerr_1dqi'][qq] = combine_state_cells(
-                    state, lambda a: a[Pow1D_E,qq], 'Ipow')
+        if Epm >= 0:
+            # exact integration ranges: the individual data points are integrated
+            # (asyura_gui/cut_tools.py) instead of whole cells of the map
+            state['Ipow_1dqi'], state['Ipowerr_1dqi'] = point_cut(state, ['Q'], dict(E=pm_range(Ec, Epm)), mode='powder')
 
             #例外処理
             if len(list(zip(*np.where(~np.isnan(state['Ipow_1dqi'])))))!=0:

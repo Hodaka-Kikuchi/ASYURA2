@@ -104,7 +104,7 @@ def constQmap_V2(env):
             im=plt.pcolormesh(state['QV'], hwlist7, state['I'][:,:,sa3], cmap='jet', norm = LogNorm(vmin=z_min, vmax=z_max))
     cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
     # カラーバーのタイトルを設定
-    cbar.set_label('Intenisty (a.u.)')
+    cbar.set_label('Intensity (a.u.)')
     #, cmap="jet", extend='both',ticks=np.linspace(vmin, vmax, 5)
     #plt.axis('tight')
     #横スライドでUを変更、縦スライドで強度の最大値を変更
@@ -244,7 +244,7 @@ def constQmap_V2(env):
 
     Vlabel3 = (f"({vl1},{vl2},{vl3})")
 
-    ax.set_xlabel(str(Vlabel3))
+    ax.set_xlabel(str(Vlabel3) + ' (r.l.u.)')
     ax.set_ylabel("ℏω (meV)")
     ax.set_xlim(Vlim_min,Vlim_max)
     ax.set_ylim(Elim_min,Elim_max)
@@ -436,7 +436,7 @@ def constQmap_V2(env):
 
         Vlabel3 = (f"({vl1},{vl2},{vl3})")
 
-        ax.set_xlabel(str(Vlabel3))
+        ax.set_xlabel(str(Vlabel3) + ' (r.l.u.)')
         ax.set_ylabel("ℏω (meV)")
         ax.set_xlim(xmin_val,xmax_val)
         ax.set_ylim(ymin_val,ymax_val)
@@ -585,7 +585,7 @@ def constQmap_U2(env):
     #sb2=z_max#初期値を一応セット
     cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
     # カラーバーのタイトルを設定
-    cbar.set_label('Intenisty (a.u.)')
+    cbar.set_label('Intensity (a.u.)')
     #, cmap="jet", extend='both',ticks=np.linspace(vmin, vmax, 5)
     #plt.axis('tight')
     #横スライドでVを変更、縦スライドで強度の最大値を変更
@@ -724,7 +724,7 @@ def constQmap_U2(env):
 
     Ulabel3 = (f"({ul1},{ul2},{ul3})")
 
-    ax.set_xlabel(str(Ulabel3))
+    ax.set_xlabel(str(Ulabel3) + ' (r.l.u.)')
     ax.set_ylabel("ℏω (meV)")
     ax.set_xlim(Ulim_min,Ulim_max)
     ax.set_ylim(Elim_min,Elim_max)
@@ -912,7 +912,7 @@ def constQmap_U2(env):
                 pass
 
         Ulabel3 = (f"({ul1},{ul2},{ul3})")
-        ax.set_xlabel(str(Ulabel3))
+        ax.set_xlabel(str(Ulabel3) + ' (r.l.u.)')
         ax.set_ylabel("ℏω (meV)")
         ax.set_xlim(xmin_val,xmax_val)
         ax.set_ylim(ymin_val,ymax_val)
@@ -1022,29 +1022,10 @@ def constEmap(env):
         hwlist1[ne] = float(state['energylist'][ne])
 
     # 条件を満たすエネルギーの面を指定
-    if Epm==0:
-        Ind_e = [np.abs(hwlist1 - Ec).argmin()]
-    else:
-        ind_e = list(zip(*np.where(( Ec - Epm <=  hwlist1 ) & (  hwlist1 <= Ec + Epm ))))
-        Ind_e = list(np.ravel(ind_e))
-
-    # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-    if len(Ind_e)!=0:
-        # shared variables are stored in state
-        # 旧コード
-        #I_ce = np.nanmean(I[ind_e],axis=0)
-        #Ierr_ce = ((np.nansum(Ierr[ind_e]*Ierr[ind_e],axis=0))**(1/2))/len(ind_e)
-
-        # 強度はNan値を省いて足し、Nan値を省いた値の個数で割る。誤差に関してはNan値を省いて２乗和を取り、平方根を取ってから、NaN値を省いた値の個数で割る
-        state['I_ce']=np.zeros((len(state['QV'])-1,len(state['QU'])-1))
-        state['Ierr_ce']=np.zeros((len(state['QV'])-1,len(state['QU'])-1))
-
-        #I[ll,nn,mm]=I[hw,V,U]の順番でリスト
-
-        for nn in range(len(state['QV'])-1):
-            for mm in range(len(state['QU'])-1):
-                # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                state['I_ce'][nn,mm], state['Ierr_ce'][nn,mm] = combine_state_cells(state, lambda a: a[Ind_e,nn,mm])
+    if Epm >= 0:
+        # exact integration ranges: the individual data points are integrated
+        # (asyura_gui/cut_tools.py) instead of whole cells of the map
+        state['I_ce'], state['Ierr_ce'] = point_cut(state, ['V', 'U'], dict(E=pm_range(Ec, Epm)))
 
         #図を出力する
         #intensityの範囲
@@ -1076,10 +1057,10 @@ def constEmap(env):
         #sb4=z_max#初期値を一応セット
         cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
         # カラーバーのタイトルを設定
-        cbar.set_label('Intenisty (a.u.)')
+        cbar.set_label('Intensity (a.u.)')
         ax.text(0.1,1.1,f'ℏω = %.3f ± %.3f meV' %(Ec,Epm), transform=ax.transAxes)
-        ax.set_xlabel(str(state['Ulabel']))
-        ax.set_ylabel(str(state['Vlabel']))
+        ax.set_xlabel(str(state['Ulabel']) + ' (r.l.u.)')
+        ax.set_ylabel(str(state['Vlabel']) + ' (r.l.u.)')
         ax.set_xlim(Ulim_min,Ulim_max)
         ax.set_ylim(Vlim_min,Vlim_max)
         #, cmap="jet", extend='both',ticks=np.linspace(vmin, vmax, 5)
@@ -1209,24 +1190,10 @@ def constQmap_V(env):
         state['hwlist4'][-1] = float(state['energylist'][-1])+(float(state['energylist'][-1])-float(state['energylist'][-2]))
         for ne in range(hw_num-2):
             state['hwlist4'][ne+1] = (float(state['energylist'][ne])+float(state['energylist'][ne+1]))/2
-    if Upm==0:
-        Ind_cQV = [np.abs(state['QU2'] - Uc).argmin()]
-    else:
-        ind_cQV = list(zip(*np.where((Uc - Upm <= state['QU2'] ) & (state['QU2'] <= Uc + Upm))))
-        Ind_cQV = list(np.ravel(ind_cQV))
-    # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-    if len(Ind_cQV)!=0:
-        # shared variables are stored in state
-        #I_hwV = np.nanmean(I[:,:,ind_cQV],axis = 2)
-        #Ierr_hwV = ((np.nansum(Ierr[:,:,ind_cQV]*Ierr[:,:,ind_cQV],axis = 2))**(1/2))/len(ind_cQV)
-
-        # 強度はNan値を省いて足し、Nan値を省いた値の個数で割る。誤差に関してはNan値を省いて２乗和を取り、平方根を取ってから、NaN値を省いた値の個数で割る
-        state['I_hwV']=np.zeros((len(state['energylist']),len(state['QV'])-1))
-        state['Ierr_hwV']=np.zeros((len(state['energylist']),len(state['QV'])-1))
-        for ll in range(len(state['energylist'])):
-            for nn in range(len(state['QV'])-1):
-                # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                state['I_hwV'][ll,nn], state['Ierr_hwV'][ll,nn] = combine_state_cells(state, lambda a: a[ll,nn,Ind_cQV])
+    if Upm >= 0:
+        # exact integration ranges: the individual data points are integrated
+        # (asyura_gui/cut_tools.py) instead of whole cells of the map
+        state['I_hwV'], state['Ierr_hwV'] = point_cut(state, ['E', 'V'], dict(U=pm_range(Uc, Upm)))
 
         # 図のラベルを作成
         if float(txt12.get())==0:
@@ -1365,7 +1332,7 @@ def constQmap_V(env):
         fig5=plt.figure()
         fig5.subplots_adjust(left=0.30, right=0.75, bottom=0.2)
         ax = fig5.add_subplot(111)
-        ax.set_xlabel(str(Vlabel2))
+        ax.set_xlabel(str(Vlabel2) + ' (r.l.u.)')
         ax.set_ylabel("ℏω (meV)")
         ax.set_xlim(Vlim_min,Vlim_max)
         ax.set_ylim(Elim_min,Elim_max)
@@ -1388,7 +1355,7 @@ def constQmap_V(env):
                 im=plt.pcolormesh(state['QV'], state['hwlist4'], state['I_hwV'], cmap='jet', norm = LogNorm(vmin=z_min, vmax=z_max))
         cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
         # カラーバーのタイトルを設定
-        cbar.set_label('Intenisty (a.u.)')
+        cbar.set_label('Intensity (a.u.)')
         ax.text(0.1,1.1,f'{txt_ul.get()} = %.3f ± %.3f (r.l.u.)' %(Uc,Upm), transform=ax.transAxes)
 
         # shared variables are stored in state
@@ -1522,24 +1489,10 @@ def constQmap_U(env):
 
         for ne in range(hw_num-2):
             state['hwlist5'][ne+1] = (float(state['energylist'][ne])+float(state['energylist'][ne+1]))/2
-    if Vpm==0:
-        Ind_cQU = [np.abs(state['QV2'] - Vc).argmin()]
-    else:
-        ind_cQU = list(zip(*np.where((Vc - Vpm <= state['QV2'] ) & (state['QV2'] <= Vc + Vpm))))
-        Ind_cQU = list(np.ravel(ind_cQU))
-    # ないリストを参照すると、次のグラフ表示の時、空白のグラフができる。これを回避するためにリストが空の時はグラフ表示しない分岐を作成
-    if len(Ind_cQU)!=0:
-        # shared variables are stored in state
-        #I_hwU = np.nanmean(I[:,ind_cQU,:],axis = 1)
-        #Ierr_hwU = ((np.nansum(Ierr[:,ind_cQU,:]*Ierr[:,ind_cQU,:],axis = 1))**(1/2))/len(ind_cQU)
-
-        # 強度はNan値を省いて足し、Nan値を省いた値の個数で割る。誤差に関してはNan値を省いて２乗和を取り、平方根を取ってから、NaN値を省いた値の個数で割る
-        state['I_hwU']=np.zeros((len(state['energylist']),len(state['QU'])-1))
-        state['Ierr_hwU']=np.zeros((len(state['energylist']),len(state['QU'])-1))
-        for ll in range(len(state['energylist'])):
-            for mm in range(len(state['QU'])-1):
-                # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                state['I_hwU'][ll,mm], state['Ierr_hwU'][ll,mm] = combine_state_cells(state, lambda a: a[ll,Ind_cQU,mm])
+    if Vpm >= 0:
+        # exact integration ranges: the individual data points are integrated
+        # (asyura_gui/cut_tools.py) instead of whole cells of the map
+        state['I_hwU'], state['Ierr_hwU'] = point_cut(state, ['E', 'U'], dict(V=pm_range(Vc, Vpm)))
 
         # 図のラベルを作成
         if float(txt9.get())==0:
@@ -1697,9 +1650,9 @@ def constQmap_U(env):
                 im=plt.pcolormesh(state['QU'], state['hwlist5'], state['I_hwU'], cmap='jet', norm = LogNorm(vmin=z_min, vmax=z_max))
         cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
         # カラーバーのタイトルを設定
-        cbar.set_label('Intenisty (a.u.)')
+        cbar.set_label('Intensity (a.u.)')
         ax.text(0.1,1.1,f'{txt_vl.get()} = %.3f ± %.3f (r.l.u.)' %(Vc,Vpm), transform=ax.transAxes)
-        ax.set_xlabel(str(Ulabel2))
+        ax.set_xlabel(str(Ulabel2) + ' (r.l.u.)')
         ax.set_ylabel("ℏω (meV)")
         ax.set_xlim(Ulim_min,Ulim_max)
         ax.set_ylim(Elim_min,Elim_max)

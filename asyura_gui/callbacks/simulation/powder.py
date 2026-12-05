@@ -128,7 +128,7 @@ def simu_pow(env):
         plt.text(1.05,0.95,'ℏω = %.3f ~ %.3f meV (step %.3f meV)' %(hw_min,hw_max,hw_inc), transform=ax.transAxes)
     else:
         plt.text(1.05,0.95,'ℏω = %.3f' %hw_min, transform=ax.transAxes)
-    plt.xlabel("Q (Å^-1)")
+    plt.xlabel("Q (Å$^{-1}$)")
     plt.ylabel("ℏω (meV)")
     # 現在のFigure番号を取得
     state['num_fig_simu_pow'] = plt.gcf().number
@@ -250,7 +250,7 @@ def add_simu_pow(env):
             plt.text(1.05,0.95-state['add_psf']*0.1,'ℏω = %.3f ~ %.3f meV (step %.3f meV)' %(hw_min,hw_max,hw_inc), transform=ax.transAxes)
         else:
             plt.text(1.05,0.95-state['add_psf']*0.1,'ℏω = %.3f' %hw_min, transform=ax.transAxes)
-        plt.xlabel("Q (Å^-1)")
+        plt.xlabel("Q (Å$^{-1}$)")
         plt.ylabel("ℏω (meV)")
 
         plt.scatter(Qsimu,hw_list, s=10, color = "blue")

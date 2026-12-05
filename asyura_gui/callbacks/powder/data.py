@@ -1,4 +1,5 @@
 from ...callback_runtime import *
+from ...cut_tools import float_or, record_powder_cut_setup
 
 def pow_data_box(env):
     CSX = env.get('CSX')
@@ -132,6 +133,10 @@ def pow_data_box(env):
     # shared variables are stored in state
     state['Q2']=np.zeros(state['nq']-1)
 
+    # energy windows of the map, recorded for the exact-range cuts
+    _fg_ewin = [np.full(len(state['energylist']), np.nan), np.full(len(state['energylist']), np.nan)]
+    _bg_ewin = [np.full(len(state['energylist']), np.nan), np.full(len(state['energylist']), np.nan)]
+
     # メッシュの中にデータを入れていく。
     # S(q,w)の場合
     if CSX.get()==1:# S(q,w), kf/ki
@@ -144,7 +149,9 @@ def pow_data_box(env):
                 Databox_kari = None
                 sb_Databox_kari=None
                 ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEfg) <= state['databox'][3,:]) & (state['databox'][3,:] < (state['energylist'][ne]+E_T+dEfg)))
+                _fg_ewin[0][ne], _fg_ewin[1][ne] = state['energylist'][ne]-E_T-dEfg, state['energylist'][ne]+E_T+dEfg  # exact-range cuts
                 sb_ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEbg) <= state['sb_databox'][3,:]) & (state['sb_databox'][3,:] < (state['energylist'][ne]+E_T+dEbg)))
+                _bg_ewin[0][ne], _bg_ewin[1][ne] = state['energylist'][ne]-E_T-dEbg, state['energylist'][ne]+E_T+dEbg  # exact-range cuts
                 if ind_e.size == 0:
                     state['energylist'][ne] = state['energylist'][ne]
                 else:
@@ -203,6 +210,7 @@ def pow_data_box(env):
                 # 条件を満たすインデックスを取得。まずエネルギーが一致している部分を取り出す
                 Databox_kari = None
                 ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEfg) <= state['databox'][3,:]) & (state['databox'][3,:] < (state['energylist'][ne]+E_T+dEfg)))
+                _fg_ewin[0][ne], _fg_ewin[1][ne] = state['energylist'][ne]-E_T-dEfg, state['energylist'][ne]+E_T+dEfg  # exact-range cuts
                 if ind_e.size == 0:
                     state['energylist'][ne] = state['energylist'][ne]
                 else:
@@ -237,7 +245,9 @@ def pow_data_box(env):
                 Databox_kari = None
                 sb_Databox_kari=None
                 ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEfg) <= state['databox'][3,:]) & (state['databox'][3,:] < (state['energylist'][ne]+E_T+dEfg)))
+                _fg_ewin[0][ne], _fg_ewin[1][ne] = state['energylist'][ne]-E_T-dEfg, state['energylist'][ne]+E_T+dEfg  # exact-range cuts
                 sb_ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEbg) <= state['sb_databox'][3,:]) & (state['sb_databox'][3,:] < (state['energylist'][ne]+E_T+dEbg)))
+                _bg_ewin[0][ne], _bg_ewin[1][ne] = state['energylist'][ne]-E_T-dEbg, state['energylist'][ne]+E_T+dEbg  # exact-range cuts
                 if ind_e.size == 0:
                     state['energylist'][ne] = state['energylist'][ne]
                 else:
@@ -301,6 +311,7 @@ def pow_data_box(env):
                 # 条件を満たすインデックスを取得。まずエネルギーが一致している部分を取り出す
                 Databox_kari = None
                 ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEfg) <= state['databox'][3,:]) & (state['databox'][3,:] < (state['energylist'][ne]+E_T+dEfg)))
+                _fg_ewin[0][ne], _fg_ewin[1][ne] = state['energylist'][ne]-E_T-dEfg, state['energylist'][ne]+E_T+dEfg  # exact-range cuts
                 if ind_e.size == 0:
                     state['energylist'][ne] = state['energylist'][ne]
                 else:
@@ -332,3 +343,11 @@ def pow_data_box(env):
                 var3=var3+1
                 state['pb3']["value"] = var3
                 state['pb3'].update()
+
+    # Settings of this map for the 1D cuts, which integrate the individual data
+    # points over the exact ranges (see asyura_gui/cut_tools.py).
+    record_powder_cut_setup(
+        state, csx=CSX.get(), bg_scale=float_or(sb_txt1, 1.0),
+        t_fg=float_or(sb_txt2, float('inf')), t_bg=float_or(sb_txt3, float('inf')),
+        nan_rule=sbtype2.get(), dq=dQ, sb_dq=sb_dQ,
+        fg_energy_windows=_fg_ewin, bg_energy_windows=_bg_ewin)

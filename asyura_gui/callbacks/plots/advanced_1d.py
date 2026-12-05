@@ -48,22 +48,9 @@ def advanced_1D_alongE(env):
     constants1 = np.dot(np.linalg.pinv(np.vstack((u, v)).T), hkl_cen)
 
     #U,Vの要素から範囲内のインデックスを取り出す
-    ind_para_range = list(zip(*np.where((constants1[0]-para_pm <= state['QU2'] ) & (state['QU2'] <= constants1[0]+para_pm))))
-    Ind_para_range = list(np.ravel(ind_para_range))
-    ind_parp_range = list(zip(*np.where((constants1[1]-parp_pm <= state['QV2'] ) & (state['QV2'] <= constants1[1]+parp_pm))))
-    Ind_parp_range = list(np.ravel(ind_parp_range))
-
-    if not Ind_para_range:
-        Ind_para_range = [np.abs(state['QU2'] - constants1[0]).argmin()]
-    if not Ind_parp_range:
-        Ind_parp_range = [np.abs(state['QV2'] - constants1[1]).argmin()]
-
-    # shared variables are stored in state
-    state['I_1d_alongE']=np.zeros((len(state['energylist'])))
-    state['I_1d_alongE_err']=np.zeros((len(state['energylist'])))
-    for ll in range(len(state['energylist'])):
-        # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-        state['I_1d_alongE'][ll], state['I_1d_alongE_err'][ll] = combine_state_cells(state, lambda a: a[ll, Ind_parp_range[0]:Ind_parp_range[-1]+1, Ind_para_range[0]:Ind_para_range[-1]+1])
+    # exact integration ranges: the individual data points are integrated
+    # (asyura_gui/cut_tools.py) instead of whole cells of the map
+    state['I_1d_alongE'], state['I_1d_alongE_err'] = point_cut(state, ['E'], dict(U=pm_range(constants1[0], para_pm), V=pm_range(constants1[1], parp_pm)))
 
     if np.all(np.isnan(state['I_1d_alongE'])):
         pass
@@ -207,22 +194,9 @@ def add_advanced_1D_alongE(env):
         constants1 = np.dot(np.linalg.pinv(np.vstack((u, v)).T), hkl_cen)
 
         #U,Vの要素から範囲内のインデックスを取り出す
-        ind_para_range = list(zip(*np.where((constants1[0]-para_pm <= state['QU2'] ) & (state['QU2'] <= constants1[0]+para_pm))))
-        Ind_para_range = list(np.ravel(ind_para_range))
-        ind_parp_range = list(zip(*np.where((constants1[1]-parp_pm <= state['QV2'] ) & (state['QV2'] <= constants1[1]+parp_pm))))
-        Ind_parp_range = list(np.ravel(ind_parp_range))
-
-        if not Ind_para_range:
-            Ind_para_range = [np.abs(state['QU2'] - constants1[0]).argmin()]
-        if not Ind_parp_range:
-            Ind_parp_range = [np.abs(state['QV2'] - constants1[1]).argmin()]
-
-        # shared variables are stored in state
-        state['I_1d_alongE']=np.zeros((len(state['energylist'])))
-        state['I_1d_alongE_err']=np.zeros((len(state['energylist'])))
-        for ll in range(len(state['energylist'])):
-            # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-            state['I_1d_alongE'][ll], state['I_1d_alongE_err'][ll] = combine_state_cells(state, lambda a: a[ll, Ind_parp_range[0]:Ind_parp_range[-1]+1, Ind_para_range[0]:Ind_para_range[-1]+1])
+        # exact integration ranges: the individual data points are integrated
+        # (asyura_gui/cut_tools.py) instead of whole cells of the map
+        state['I_1d_alongE'], state['I_1d_alongE_err'] = point_cut(state, ['E'], dict(U=pm_range(constants1[0], para_pm), V=pm_range(constants1[1], parp_pm)))
 
         if np.all(np.isnan(state['I_1d_alongE'])):
             pass
@@ -362,11 +336,12 @@ def advanced_1D_alongQ(env):
                 Ycenter=state['QV2'][Vini_index]
                 Ytable[i]=constants1[1]
             state['table_1D'][i]=np.array([u1, u2, u3])* Xtable[i] + np.array([v1, v2, v3])*Ytable[i]
-            ind_1d_range = list(zip(*np.where((Ycenter-pm <= state['QV2'] ) & (state['QV2'] <= Ycenter+pm))))
-            Ind_1d_range = list(np.ravel(ind_1d_range))
 
-            # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-            state['I_1d_alongQ'][i], state['I_1d_alongQ_err'][i] = combine_state_cells(state, lambda a: a[:,:,index_Xrange_0:index_Xrange_last+1][Ind_e, Ind_1d_range[0]:Ind_1d_range[-1]+1, i])
+        # exact integration ranges: the individual data points within +-pm of the
+        # line are integrated (asyura_gui/cut_tools.py) instead of whole cells
+        _k0, _k1 = sorted((Uini_index, Ufin_index))
+        _I, _E = point_cut(state, ['U'], dict(E=(hw_ini, hw_fin)), line_band('U', 'V', constants1, constants2, pm, state['QV'][1]-state['QV'][0]))
+        state['I_1d_alongQ'], state['I_1d_alongQ_err'] = _I[_k0:_k1+1], _E[_k0:_k1+1]
 
         # グラフの軸設定
         # X軸の範囲は入力した範囲
@@ -416,10 +391,11 @@ def advanced_1D_alongQ(env):
                 Ycenter=state['QU2'][Uini_index]
                 Ytable[i]=constants1[0]
             state['table_1D'][i]=np.array([v1, v2, v3])* Xtable[i] + np.array([u1, u2, u3])*Ytable[i]
-            ind_1d_range = list(zip(*np.where((Ycenter-pm <= state['QU2'] ) & (state['QU2'] <= Ycenter+pm))))
-            Ind_1d_range = list(np.ravel(ind_1d_range))
-            # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-            state['I_1d_alongQ'][i], state['I_1d_alongQ_err'][i] = combine_state_cells(state, lambda a: a[:,index_Xrange_0:index_Xrange_last+1,:][Ind_e, i, Ind_1d_range[0]:Ind_1d_range[-1]+1])
+        # exact integration ranges: the individual data points within +-pm of the
+        # line are integrated (asyura_gui/cut_tools.py) instead of whole cells
+        _k0, _k1 = sorted((Vini_index, Vfin_index))
+        _I, _E = point_cut(state, ['V'], dict(E=(hw_ini, hw_fin)), line_band('V', 'U', constants1, constants2, pm, state['QU'][1]-state['QU'][0]))
+        state['I_1d_alongQ'], state['I_1d_alongQ_err'] = _I[_k0:_k1+1], _E[_k0:_k1+1]
         # グラフの軸設定
         # X軸の範囲は入力した範囲
 
@@ -501,7 +477,7 @@ def advanced_1D_alongQ(env):
         #plt.text(0.3,1.05,' ± %.3f (r.l.u.)' %Upm, transform=ax.transAxes)
         plt.xticks(x_values,x_labels)
         plt.ylabel("Intensity (a. u.)")
-        plt.xlabel("[H, K, L] (r. l. u.)")
+        plt.xlabel("[H, K, L] (r.l.u.)")
         if Unum>=Vnum:
             ax04.errorbar(Xrange, state['I_1d_alongQ'], yerr=state['I_1d_alongQ_err'], capsize=10, label = 'ℏω = ' + str(hw_ini) + '~' + str(hw_fin) + ' meV, ±' + str([pm*v1,pm*v2,pm*v3]) + ' (r.l.u.)')
         if Vnum>=Unum:
@@ -631,10 +607,11 @@ def add_advanced_1D_alongQ(env):
                         Ycenter=state['QV2'][Vini_index]
                         Ytable[i]=constants1[1]
                     state['table'][i]=np.array([u1, u2, u3])* Xtable[i] + np.array([v1, v2, v3])*Ytable[i]
-                    ind_1d_range = list(zip(*np.where((Ycenter-pm <= state['QV2'] ) & (state['QV2'] <= Ycenter+pm))))
-                    Ind_1d_range = list(np.ravel(ind_1d_range))
-                    # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                    state['I_1d_alongQ'][i], state['I_1d_alongQ_err'][i] = combine_state_cells(state, lambda a: a[:,:,Uini_index:Ufin_index+1][Ind_e, Ind_1d_range[0]:Ind_1d_range[-1]+1, i])
+                # exact integration ranges: the individual data points within +-pm of the
+                # line are integrated (asyura_gui/cut_tools.py) instead of whole cells
+                _k0, _k1 = sorted((Uini_index, Ufin_index))
+                _I, _E = point_cut(state, ['U'], dict(E=(hw_ini, hw_fin)), line_band('U', 'V', constants1, constants2, pm, state['QV'][1]-state['QV'][0]))
+                state['I_1d_alongQ'], state['I_1d_alongQ_err'] = _I[_k0:_k1+1], _E[_k0:_k1+1]
             # グラフの軸設定
             # X軸の範囲は入力した範囲
             Xlim_min=constants1[0]
@@ -670,10 +647,11 @@ def add_advanced_1D_alongQ(env):
                         Ycenter=state['QU2'][Uini_index]
                         Ytable[i]=constants1[0]
                     state['table'][i]=np.array([v1, v2, v3])* Xtable[i] + np.array([u1, u2, u3])*Ytable[i]
-                    ind_1d_range = list(zip(*np.where((Ycenter-pm <= state['QU2'] ) & (state['QU2'] <= Ycenter+pm))))
-                    Ind_1d_range = list(np.ravel(ind_1d_range))
-                    # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                    state['I_1d_alongQ'][i], state['I_1d_alongQ_err'][i] = combine_state_cells(state, lambda a: a[:,index_Xrange_0:index_Xrange_last+1,:][Ind_e, i, Ind_1d_range[0]:Ind_1d_range[-1]+1])
+                # exact integration ranges: the individual data points within +-pm of the
+                # line are integrated (asyura_gui/cut_tools.py) instead of whole cells
+                _k0, _k1 = sorted((Vini_index, Vfin_index))
+                _I, _E = point_cut(state, ['V'], dict(E=(hw_ini, hw_fin)), line_band('V', 'U', constants1, constants2, pm, state['QU'][1]-state['QU'][0]))
+                state['I_1d_alongQ'], state['I_1d_alongQ_err'] = _I[_k0:_k1+1], _E[_k0:_k1+1]
                 # グラフの軸設定
                 # X軸の範囲は入力した範囲
                 Xlim_min=constants1[1]

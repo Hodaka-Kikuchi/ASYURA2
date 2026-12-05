@@ -314,8 +314,8 @@ def simu_sc_cE(env):
     else:
         ax.text(0.0,1.05,'c2 = %.3f deg' %C2_min[ind_E,0], transform=ax.transAxes)
     ax.text(0.0,1.00,'ℏω = %.3f meV' %hw[ind_E,0], transform=ax.transAxes)
-    ax.set_xlabel(str(Ulabel))
-    ax.set_ylabel(str(Vlabel))
+    ax.set_xlabel(str(Ulabel) + ' (r.l.u.)')
+    ax.set_ylabel(str(Vlabel) + ' (r.l.u.)')
     ax.scatter(Qsimu_x[ind_E,:], Qsimu_y[ind_E,:],s=10, color = "blue", label="Other detectors")
     ax.scatter(Qsimu_d12_x[ind_E,:], Qsimu_d12_y[ind_E,:],s=10, color = "red", label="D12")
     ax.legend()
@@ -351,8 +351,8 @@ def simu_sc_cE(env):
             ax.text(0.0,1.05,'c2 = %.3f' %C2_min[sa1,0], transform=ax.transAxes)
 
         ax.text(0.0,1.00,'ℏω = %.3f meV' %hw[sa1,0], transform=ax.transAxes)
-        ax.set_xlabel(str(Ulabel))
-        ax.set_ylabel(str(Vlabel))
+        ax.set_xlabel(str(Ulabel) + ' (r.l.u.)')
+        ax.set_ylabel(str(Vlabel) + ' (r.l.u.)')
         ax.scatter(Qsimu_x[sa1,:], Qsimu_y[sa1,:],s=10, color = "blue", label="Other detectors")
         ax.scatter(Qsimu_d12_x[sa1,:], Qsimu_d12_y[sa1,:],s=10, color = "red", label="D12")
         ax.legend()
@@ -674,7 +674,7 @@ def simu_sc_cU(env):
         else:
             plt.text(1.05,0.95,'c2 = %.3f' %c2_min, transform=ax.transAxes)
         plt.text(1.05,0.90,f'{txt_ul.get()} = %.3f ± %.3f (r.l.u.)' % (U_simu,pmU_simu), transform=ax.transAxes)
-        plt.xlabel(str(Vlabel))
+        plt.xlabel(str(Vlabel) + ' (r.l.u.)')
         plt.ylabel("ℏω (meV)")
         plt.scatter(ConstU[0,:],ConstU[1,:],s=10, color = "blue", label="Other detectors")
         plt.scatter(ConstU12[0,:],ConstU12[1,:],s=10, color = "red", label="D12")
@@ -989,7 +989,7 @@ def simu_sc_cV(env):
         else:
             plt.text(1.05,0.95,'c2 = %.3f' %c2_min, transform=ax.transAxes)
         plt.text(1.05,0.9,f'{txt_vl.get()} = %.3f ± %.3f (r.l.u.)' % (V_simu,pmV_simu), transform=ax.transAxes)
-        plt.xlabel(str(Ulabel))
+        plt.xlabel(str(Ulabel) + ' (r.l.u.)')
         plt.ylabel("ℏω (meV)")
         plt.scatter(ConstV[0,:],ConstV[1,:],s=10, color = "blue", label="Other detectors")
         plt.scatter(ConstV12[0,:],ConstV12[1,:],s=10, color = "red", label="D12")
@@ -1283,7 +1283,7 @@ def add_simu_sc_cU(env):
             else:
                 plt.text(1.05,0.95 - state['add_ssf1']*0.15,'c2 = %.3f' %c2_min, transform=ax.transAxes)
             plt.text(1.05,0.90 - state['add_ssf1']*0.15,f'{txt_ul.get()} = %.3f ± %.3f (r.l.u.)' % (U_simu,pmU_simu), transform=ax.transAxes)
-            plt.xlabel(str(Vlabel))
+            plt.xlabel(str(Vlabel) + ' (r.l.u.)')
             plt.ylabel("ℏω (meV)")
             plt.scatter(ConstU[0,:],ConstU[1,:],s=10, color = "blue")
             plt.scatter(ConstU12[0,:],ConstU12[1,:],s=10, color = "red")
@@ -1658,8 +1658,8 @@ def add_simu_sc_cE(env):
     elif state['list_C2_inc'][ind_E,0]==0:
         ax.text(0.0,1.05,'c2 = %.3f deg' %state['list_C2_min'][ind_E,0], transform=ax.transAxes)
     ax.text(0.0,1.00,'ℏω = %.3f meV' %state['list_hw'][ind_E,0], transform=ax.transAxes)
-    ax.set_xlabel(str(Ulabel))
-    ax.set_ylabel(str(Vlabel))
+    ax.set_xlabel(str(Ulabel) + ' (r.l.u.)')
+    ax.set_ylabel(str(Vlabel) + ' (r.l.u.)')
     ax.scatter(state['list_Qsimu_x'][ind_E,:], state['list_Qsimu_y'][ind_E,:],s=10, color = "blue", label="Other detectors")
     ax.scatter(state['list_Qsimu_d12_x'][ind_E,:], state['list_Qsimu_d12_y'][ind_E,:],s=10, color = "red", label="D12")
     ax.legend()
@@ -1695,8 +1695,8 @@ def add_simu_sc_cE(env):
             ax.text(0.0, 1.05, f'c2 = {list_C2_min[ind_E,0]:.3f} deg', transform=ax.transAxes)
 
         ax.text(0.0, 1.00, f'ℏω = {list_hw[ind_E,0]:.3f} meV', transform=ax.transAxes)
-        ax.set_xlabel(str(Ulabel))
-        ax.set_ylabel(str(Vlabel))
+        ax.set_xlabel(str(Ulabel) + ' (r.l.u.)')
+        ax.set_ylabel(str(Vlabel) + ' (r.l.u.)')
 
         # プロット
         ax.scatter(list_Qsimu_x[ind_E, :], list_Qsimu_y[ind_E, :], s=10, color="blue", label="Other detectors")
@@ -1741,8 +1741,8 @@ def add_simu_sc_cE(env):
             ax.text(0.0,1.05,'c2 = %.3f deg' %state['list_C2_min'][sa1,0], transform=ax.transAxes)
 
         ax.text(0.0,1.00,'ℏω = %.3f meV' %state['list_hw'][sa1,0], transform=ax.transAxes)
-        ax.set_xlabel(str(Ulabel))
-        ax.set_ylabel(str(Vlabel))
+        ax.set_xlabel(str(Ulabel) + ' (r.l.u.)')
+        ax.set_ylabel(str(Vlabel) + ' (r.l.u.)')
         ax.scatter(state['list_Qsimu_x'][sa1,:], state['list_Qsimu_y'][sa1,:],s=10, color = "blue", label="Other detectors")
         ax.scatter(state['list_Qsimu_d12_x'][sa1,:], state['list_Qsimu_d12_y'][sa1,:],s=10, color = "red", label="D12")
         ax.legend()
@@ -2050,7 +2050,7 @@ def add_simu_sc_cV(env):
             else:
                 plt.text(1.05,0.95 - state['add_ssf2']*0.15,'c2 = %.3f' %c2_min, transform=ax.transAxes)
             plt.text(1.05,0.90 - state['add_ssf2']*0.15,f'{txt_vl.get()} = %.3f ± %.3f (r.l.u.)' % (V_simu,pmV_simu), transform=ax.transAxes)
-            plt.xlabel(str(Ulabel))
+            plt.xlabel(str(Ulabel) + ' (r.l.u.)')
             plt.ylabel("ℏω (meV)")
             plt.scatter(ConstV[0,:],ConstV[1,:],s=10, color = "blue", label="Other detectors")
             plt.scatter(ConstV12[0,:],ConstV12[1,:],s=10, color = "red", label="D12")

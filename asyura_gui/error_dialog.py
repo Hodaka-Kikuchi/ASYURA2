@@ -12,7 +12,7 @@ from tkinter import messagebox
 # state keys that only exist after the corresponding step has been done
 _NEEDS_LOAD = {"databox", "monitorbox", "hklbox", "N_mcu", "NU1", "NV1", "u", "v", "ef_tol"}
 _NEEDS_BIN = {"I", "Ierr", "QU", "QV", "QU2", "QV2", "energylist", "map_energylist",
-              "Ipow", "Ipow_err", "Q", "Q2", "hwlist_p"}
+              "Ipow", "Ipow_err", "Q", "Q2", "hwlist_p", "cut_setup", "pow_cut_setup"}
 
 
 def explain(exc):

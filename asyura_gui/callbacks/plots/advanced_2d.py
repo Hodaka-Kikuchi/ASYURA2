@@ -41,16 +41,9 @@ def advanced_2D_constE(env):
         hwlist1_ad[ne] = float(state['energylist'][ne])
 
     # 条件を満たすエネルギーの面を指定
-    ind_e = list(zip(*np.where(( hw_ini <=  hwlist1_ad ) & (  hwlist1_ad <= hw_fin ))))
-    Ind_e = list(np.ravel(ind_e))
-    if not Ind_e:
-        Ind_e = [np.abs(hw_ini-hwlist1_ad).argmin()]
-
-    #I[ll,nn,mm]=I[hw,V,U]の順番でリスト化されている。
-    for nn in range(len(state['QV'])-1):
-        for mm in range(len(state['QU'])-1):
-            # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-            state['I_ce_adv'][nn,mm], state['Ierr_ce_adv'][nn,mm] = combine_state_cells(state, lambda a: a[Ind_e,nn,mm])
+    # exact integration ranges: the individual data points are integrated
+    # (asyura_gui/cut_tools.py) instead of whole cells of the map
+    state['I_ce_adv'], state['Ierr_ce_adv'] = point_cut(state, ['V', 'U'], dict(E=(hw_ini, hw_fin)))
     #図を出力する
     # 軸設定。空欄の場合は範囲マックスを表示するようにする
     if scale_s_Umin_txt.get()=="":
@@ -134,9 +127,9 @@ def advanced_2D_constE(env):
     # shared variables are stored in state
     state['E_I_ce'] = [hw_ini,hw_fin]
     # カラーバーのタイトルを設定
-    cbar.set_label('Intenisty (a.u.)')
-    ax.set_xlabel(str(state['Ulabel']))
-    ax.set_ylabel(str(state['Vlabel']))
+    cbar.set_label('Intensity (a.u.)')
+    ax.set_xlabel(str(state['Ulabel']) + ' (r.l.u.)')
+    ax.set_ylabel(str(state['Vlabel']) + ' (r.l.u.)')
     ax.set_xlim(Ulim_min,Ulim_max)
     ax.set_ylim(Vlim_min,Vlim_max)
     #, cmap="jet", extend='both',ticks=np.linspace(vmin, vmax, 5)
@@ -283,10 +276,11 @@ def advanced_2D_constQ(env):
             for i in range(len(Xrange)):
                 state['table_2D'][i]=np.array([u1, u2, u3])* Xtable[i] + np.array([v1, v2, v3])*Ytable[i]
                 # 条件を満たすインデックスを取得。Yrangeの±pmの範囲内にあるインデックス。この条件ではY軸はV
-                ind_cut = list(zip(*np.where((Yrange[i] - pm <= state['QV2'] ) & (state['QV2'] <= Yrange[i] + pm))))
-                Ind_cut = list(np.ravel(ind_cut))
-                # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                state['I_cq'][ll,i], state['I_cq_err'][ll,i] = combine_state_cells(state, lambda a: a[:,:,index_Xrange_0:index_Xrange_last+1][ll,Ind_cut,i])
+        # exact integration ranges: the individual data points within +-pm of the
+        # line are integrated (asyura_gui/cut_tools.py) instead of whole cells
+        _k0, _k1 = sorted((Uini_index, Ufin_index))
+        _I, _E = point_cut(state, ['E', 'U'], {}, line_band('U', 'V', constants1, constants2, pm, state['QV'][1]-state['QV'][0]))
+        state['I_cq'], state['I_cq_err'] = _I[:, _k0:_k1+1], _E[:, _k0:_k1+1]
 
     elif Unum<Vnum:
         N=Vnum
@@ -315,10 +309,11 @@ def advanced_2D_constQ(env):
             for i in range(len(Xrange)):
                 state['table_2D'][i]=np.array([v1, v2, v3])* Xtable[i] + np.array([u1, u2, u3])*Ytable[i]
                 # 条件を満たすインデックスを取得。Yrangeの±pmの範囲内にあるインデックス。この条件ではY軸はV
-                ind_cut = list(zip(*np.where((Yrange[i] - pm <= state['QU2'] ) & (state['QU2'] <= Yrange[i] + pm))))
-                Ind_cut = list(np.ravel(ind_cut))
-                # Monitor-weighted over the selected cells: N_mcu*sum(D)/sum(M_eff), err N_mcu*sqrt(sum(D))/sum(M_eff)
-                state['I_cq'][ll,i], state['I_cq_err'][ll,i] = combine_state_cells(state, lambda a: a[:,index_Xrange_0:index_Xrange_last+1,:][ll,i,Ind_cut])
+        # exact integration ranges: the individual data points within +-pm of the
+        # line are integrated (asyura_gui/cut_tools.py) instead of whole cells
+        _k0, _k1 = sorted((Vini_index, Vfin_index))
+        _I, _E = point_cut(state, ['E', 'V'], {}, line_band('V', 'U', constants1, constants2, pm, state['QU'][1]-state['QU'][0]))
+        state['I_cq'], state['I_cq_err'] = _I[:, _k0:_k1+1], _E[:, _k0:_k1+1]
     # X軸の範囲は入力した範囲
     if Unum>=Vnum:
         Xlim_min=constants1[0]
@@ -409,7 +404,7 @@ def advanced_2D_constQ(env):
             im=plt.pcolormesh(Xrange, state['energylist'], state['I_cq'], cmap='jet', norm = LogNorm(vmin=z_min, vmax=z_max))
     cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
     # カラーバーのタイトルを設定
-    cbar.set_label('Intenisty (a.u.)')
+    cbar.set_label('Intensity (a.u.)')
     #ax.text(0.1,1.1,f'{txt_ul.get()} = %.3f ± %.3f (r.l.u.)' %(Uc,Upm), transform=ax.transAxes)
 
     # グラフ内に表示範囲を決定するボックス

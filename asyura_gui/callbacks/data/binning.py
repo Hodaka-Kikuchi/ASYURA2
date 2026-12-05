@@ -1,5 +1,6 @@
 from ...callback_runtime import *
 from asyura_core.data_processing import bin_single_crystal_data, combine_normalized_points, group_energy_transfers, window_bin_2d
+from ...cut_tools import record_cut_setup
 
 def data_box(env):
     CSX = env.get('CSX')
@@ -145,6 +146,11 @@ def data_box(env):
 
     # Cell binning is implemented in asyura_core.data_processing.
 
+    # energy windows of a smoothed map, recorded for the exact-range cuts
+    _n_e = len(state['energylist'])
+    _fg_ewin = [np.full(_n_e, np.nan), np.full(_n_e, np.nan)]
+    _bg_ewin = [np.full(_n_e, np.nan), np.full(_n_e, np.nan)]
+
     # プログレスバーの表示
     # shared variables are stored in state
     var2 = 0 # プログレスバーの変数
@@ -212,7 +218,9 @@ def data_box(env):
                     sb_Ind_e = None
                     # Ind_e = (list(zip(*np.where(databox[3,:] == energylist[ne]))))
                     ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEfg) <= state['databox'][3,:]) & (state['databox'][3,:] < (state['energylist'][ne]+E_T+dEfg)))
+                    _fg_ewin[0][ne], _fg_ewin[1][ne] = state['energylist'][ne]-E_T-dEfg, state['energylist'][ne]+E_T+dEfg  # exact-range cuts
                     sb_ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEbg) <= state['sb_databox'][3,:]) & (state['sb_databox'][3,:] < (state['energylist'][ne]+E_T+dEbg)))
+                    _bg_ewin[0][ne], _bg_ewin[1][ne] = state['energylist'][ne]-E_T-dEbg, state['energylist'][ne]+E_T+dEbg  # exact-range cuts
                     if ind_e.size == 0: # 空行列の時
                         state['energylist'][ne] = state['energylist'][ne]
                     else: # 空行列でない時
@@ -301,6 +309,7 @@ def data_box(env):
                     Ind_e = None
                     # Ind_e = (list(zip(*np.where(databox[3,:] == energylist[ne]))))
                     ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEfg) <= state['databox'][3,:]) & (state['databox'][3,:] < (state['energylist'][ne]+E_T+dEfg)))
+                    _fg_ewin[0][ne], _fg_ewin[1][ne] = state['energylist'][ne]-E_T-dEfg, state['energylist'][ne]+E_T+dEfg  # exact-range cuts
                     if ind_e.size == 0:
                         state['energylist'][ne] = state['energylist'][ne]
                     else:
@@ -400,7 +409,9 @@ def data_box(env):
                     sb_Ind_e = None
                     # Ind_e = (list(zip(*np.where(databox[3,:] == energylist[ne]))))
                     ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEfg) <= state['databox'][3,:]) & (state['databox'][3,:] < (state['energylist'][ne]+E_T+dEfg)))
+                    _fg_ewin[0][ne], _fg_ewin[1][ne] = state['energylist'][ne]-E_T-dEfg, state['energylist'][ne]+E_T+dEfg  # exact-range cuts
                     sb_ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEbg) <= state['sb_databox'][3,:]) & (state['sb_databox'][3,:] < (state['energylist'][ne]+E_T+dEbg)))
+                    _bg_ewin[0][ne], _bg_ewin[1][ne] = state['energylist'][ne]-E_T-dEbg, state['energylist'][ne]+E_T+dEbg  # exact-range cuts
                     if ind_e.size == 0:
                         state['energylist'][ne] = state['energylist'][ne]
                     else:
@@ -500,6 +511,7 @@ def data_box(env):
                     Ind_e = None
                     # Ind_e = (list(zip(*np.where(databox[3,:] == energylist[ne]))))
                     ind_e = np.flatnonzero(((state['energylist'][ne]-E_T-dEfg) <= state['databox'][3,:]) & (state['databox'][3,:] < (state['energylist'][ne]+E_T+dEfg)))
+                    _fg_ewin[0][ne], _fg_ewin[1][ne] = state['energylist'][ne]-E_T-dEfg, state['energylist'][ne]+E_T+dEfg  # exact-range cuts
                     if ind_e.size == 0:
                         state['energylist'][ne] = state['energylist'][ne]
                     else:
@@ -539,6 +551,19 @@ def data_box(env):
     # state['energylist'] is also used by other modes, so it must not be used
     # later as the implicit axis of state['I'].
     state['map_energylist'] = np.asarray(state['energylist'], dtype=float).copy()
+
+    # Settings of this map for the 1D/2D/Advanced views, which integrate the
+    # individual data points over the exact ranges (see asyura_gui/cut_tools.py).
+    def _float_or(widget, default):
+        try:
+            return float(widget.get())
+        except (AttributeError, TypeError, ValueError):
+            return default
+    record_cut_setup(
+        state, csx=CSX.get(), bg_scale=_float_or(sb_txt1, 1.0),
+        t_fg=_float_or(sb_txt2, float('inf')), t_bg=_float_or(sb_txt3, float('inf')),
+        nan_rule=sbtype2.get(), du=dU, dv=dV, sb_du=sb_dU, sb_dv=sb_dV,
+        fg_energy_windows=_fg_ewin, bg_energy_windows=_bg_ewin)
 
     if state['I'] is not None and state['I'].shape[0] != len(state['map_energylist']):
         raise ValueError(
