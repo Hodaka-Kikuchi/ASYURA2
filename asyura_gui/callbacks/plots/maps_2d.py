@@ -110,7 +110,7 @@ def constQmap_V2(env):
     #横スライドでUを変更、縦スライドで強度の最大値を変更
     ax_a = plt.axes([0.3, 0.02, 0.45, 0.04]) #plt.axes([x, y, width, height] ) 
     sli_a3 = wg.Slider(ax_a, f'{txt_ul.get()}', 0, len(state['QU2'])-1, valinit=sa3,valstep=1, orientation='horizontal')
-    ax.text(0.1,1.1,f'{txt_ul.get()} = %.2f (r.l.u.)' %state['QU2'][sa3], transform=ax.transAxes)
+    ax.set_title(f'{txt_ul.get()} = %.2f (r.l.u.)' %state['QU2'][sa3])
 
     # 図のラベルを作成
     if float(txt12.get())==0:
@@ -291,7 +291,7 @@ def constQmap_V2(env):
         elif gt == 1:
             ax.grid(True)
         sa3 = sli_a3.val
-        ax.text(0.1,1.1,f'{txt_ul.get()} = %.2f (r.l.u.)' %state['QU2'][sa3], transform=ax.transAxes)
+        ax.set_title(f'{txt_ul.get()} = %.2f (r.l.u.)' %state['QU2'][sa3])
         #ax.pcolormesh(QV, hwlist7, I[:,:,sa3], cmap='jet', vmin=z_min, vmax=sb3)
         if at==0:
             ax.pcolormesh(state['QV'], hwlist7, state['I'][:,:,sa3], cmap='jet', vmin=zmin_val, vmax=zmax_val)
@@ -591,7 +591,7 @@ def constQmap_U2(env):
     #横スライドでVを変更、縦スライドで強度の最大値を変更
     ax_a = plt.axes([0.3, 0.02, 0.45, 0.04]) #plt.axes([x, y, width, height] ) 
     sli_a2 = wg.Slider(ax_a, f'{txt_vl.get()}', 0, len(state['QV2'])-1, valinit=sa2,valstep=1, orientation='horizontal')
-    ax.text(0.1,1.1,f'{txt_vl.get()} = %.2f (r.l.u.)' %state['QV2'][sa2], transform=ax.transAxes)
+    ax.set_title(f'{txt_vl.get()} = %.2f (r.l.u.)' %state['QV2'][sa2])
     # 図のラベルを作成
     if float(txt9.get())==0:
         if float(txt12.get())==0:
@@ -768,7 +768,7 @@ def constQmap_U2(env):
         elif gt == 1:
             ax.grid(True)
         sa2 = sli_a2.val
-        ax.text(0.1,1.1,f'{txt_vl.get()} = %.2f (r.l.u.)' %state['QV2'][sa2], transform=ax.transAxes)
+        ax.set_title(f'{txt_vl.get()} = %.2f (r.l.u.)' %state['QV2'][sa2])
         #ax.pcolormesh(QU, hwlist8, I[:,sa,:], cmap='jet', vmin=z_min, vmax=sb2)
         if at==0:
             ax.pcolormesh(state['QU'], hwlist8, state['I'][:,sa2,:], cmap='jet', vmin=zmin_val, vmax=zmax_val)
@@ -1058,7 +1058,7 @@ def constEmap(env):
         cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
         # カラーバーのタイトルを設定
         cbar.set_label('Intensity (a.u.)')
-        ax.text(0.1,1.1,f'ℏω = %.3f ± %.3f meV' %(Ec,Epm), transform=ax.transAxes)
+        ax.set_title(f'ℏω = %.3f ± %.3f meV' %(Ec,Epm))
         ax.set_xlabel(str(state['Ulabel']) + ' (r.l.u.)')
         ax.set_ylabel(str(state['Vlabel']) + ' (r.l.u.)')
         ax.set_xlim(Ulim_min,Ulim_max)
@@ -1356,7 +1356,7 @@ def constQmap_V(env):
         cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
         # カラーバーのタイトルを設定
         cbar.set_label('Intensity (a.u.)')
-        ax.text(0.1,1.1,f'{txt_ul.get()} = %.3f ± %.3f (r.l.u.)' %(Uc,Upm), transform=ax.transAxes)
+        ax.set_title(f'{txt_ul.get()} = %.3f ± %.3f (r.l.u.)' %(Uc,Upm))
 
         # shared variables are stored in state
         state['Erange_2d_VvsE'] = state['energylist']
@@ -1651,7 +1651,7 @@ def constQmap_U(env):
         cbar=plt.colorbar(im,ticks=mticker.LinearLocator(numticks=3))
         # カラーバーのタイトルを設定
         cbar.set_label('Intensity (a.u.)')
-        ax.text(0.1,1.1,f'{txt_vl.get()} = %.3f ± %.3f (r.l.u.)' %(Vc,Vpm), transform=ax.transAxes)
+        ax.set_title(f'{txt_vl.get()} = %.3f ± %.3f (r.l.u.)' %(Vc,Vpm))
         ax.set_xlabel(str(Ulabel2) + ' (r.l.u.)')
         ax.set_ylabel("ℏω (meV)")
         ax.set_xlim(Ulim_min,Ulim_max)

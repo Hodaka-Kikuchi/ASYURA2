@@ -1423,7 +1423,7 @@ def show_3DconEmap(env):
     #横スライドでエネルギートランスファーを変更、縦スライドで強度の最大値を変更
     ax_a = plt.axes([0.3, 0.02, 0.45, 0.04]) #plt.axes([x, y, width, height] ) 
     sli_a1 = wg.Slider(ax_a, 'ℏω', 0, len(state['energylist'])-1, valinit=sa1,valstep=1, orientation='horizontal')
-    ax.text(0.1,1.01,'ℏω = %.3f meV' %state['energylist'][sa1], transform=ax.transAxes)
+    ax.set_title('ℏω = %.3f meV' %state['energylist'][sa1])
 
     # グラフ内に表示範囲を決定するボックス
     # 最小値と最大値の初期値
@@ -1464,7 +1464,7 @@ def show_3DconEmap(env):
         elif gt == 1:
             ax.grid(True)
         sa1 = sli_a1.val
-        ax.text(0.1,1.01,'ℏω = %.3f meV' %state['energylist'][sa1], transform=ax.transAxes)
+        ax.set_title('ℏω = %.3f meV' %state['energylist'][sa1])
         #ax.pcolormesh(QU, QV, I[sa1,:,:], cmap='jet', vmin=z_min, vmax=sb1)
         if at==0:
             ax.pcolormesh(state['QU'], state['QV'], state['I'][sa1,:,:], cmap='jet', vmin=zmin_val, vmax=zmax_val)
